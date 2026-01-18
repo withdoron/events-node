@@ -810,7 +810,7 @@ export default function EventFormV2({
                     value={formData.price}
                     onChange={(e) => setFormData({ ...formData, price: e.target.value })}
                     placeholder="0.00"
-                    className="bg-slate-800 border-slate-700 text-slate-100 pl-8 focus:border-amber-500"
+                    className="bg-slate-800 border-slate-700 text-slate-100 pl-8 focus:border-amber-500 hover:border-amber-500/50 transition-colors"
                   />
                 </div>
                 {errors.price && <p className="text-red-400 text-sm">{errors.price}</p>}
