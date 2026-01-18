@@ -609,7 +609,7 @@ export default function EventFormV2({
           </div>
 
           {/* Section 2: Event Details */}
-          <div className="space-y-6 p-6 bg-slate-800/30 rounded-xl">
+          <div className="space-y-6 p-6 bg-slate-800/20 border border-slate-700 rounded-xl">
             <h3 className="text-lg font-bold text-slate-100">Event Details</h3>
 
             {/* Description */}
