@@ -46,7 +46,7 @@ export default function EventDetailsDialog({ open, onOpenChange, event }) {
           </DialogTitle>
         </DialogHeader>
 
-        <div className="space-y-6 overflow-y-auto flex-1">
+        <div className="space-y-6 overflow-y-auto flex-1 px-6 py-6">
           {/* Hero Image */}
           {event.images?.[0] && (
             <div className="relative h-64 rounded-lg overflow-hidden">
