@@ -1069,7 +1069,7 @@ export default function EventFormV2({
               variant="outline"
               onClick={() => handleSubmit(true)}
               disabled={isSubmitting}
-              className="border-slate-600 text-slate-300 hover:bg-slate-800"
+              className="border-slate-600 text-slate-300 hover:bg-slate-800 hover:border-amber-500/50"
             >
               Save as Draft
             </Button>
