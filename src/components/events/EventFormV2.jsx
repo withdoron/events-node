@@ -397,11 +397,11 @@ export default function EventFormV2({
 
         <div className="space-y-8 py-4">
           {/* Section 1: Basic Event Info */}
-          <div className="space-y-6 p-6 bg-slate-800/30 rounded-xl">
-            <h3 className="text-lg font-bold text-slate-100 flex items-center gap-2">
-              <Info className="h-5 w-5 text-amber-500" />
-              Basic Information
-            </h3>
+          <div className="space-y-6 p-6 bg-slate-800/50 border border-slate-700 rounded-xl">
+              <h3 className="text-lg font-bold text-slate-100 flex items-center gap-2">
+                <Info className="h-5 w-5 text-amber-500" />
+                Basic Information
+              </h3>
 
             {/* Title */}
             <div className="space-y-2">
