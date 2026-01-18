@@ -36,41 +36,47 @@ export default function SyncStatusBadge({ status, error, onRetry, isRetrying }) 
 
   return (
     <TooltipProvider>
-      <div className="flex items-center gap-2">
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <div
-              className={cn(
-                "flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs font-medium",
-                currentConfig.bgClass,
-                currentConfig.textClass
-              )}
-            >
-              <Icon className="h-3.5 w-3.5" />
-              <span>{currentConfig.label}</span>
-            </div>
-          </TooltipTrigger>
-          {error && status === "failed" && (
-            <TooltipContent className="bg-slate-800 border-slate-700 text-slate-200">
-              <p className="text-xs">{error}</p>
-            </TooltipContent>
-          )}
-        </Tooltip>
-
-        {status === "failed" && onRetry && (
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={onRetry}
-            disabled={isRetrying}
-            className="h-7 w-7 p-0 text-slate-400 hover:text-amber-500 hover:bg-slate-800"
-          >
-            {isRetrying ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <RefreshCw className="h-4 w-4" />
+      <div className="space-y-1">
+        <div className="flex items-center gap-2">
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <div
+                className={cn(
+                  "flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs font-medium",
+                  currentConfig.bgClass,
+                  currentConfig.textClass
+                )}
+              >
+                <Icon className="h-3.5 w-3.5" />
+                <span>{currentConfig.label}</span>
+              </div>
+            </TooltipTrigger>
+            {error && status === "failed" && (
+              <TooltipContent className="bg-slate-800 border-slate-700 text-slate-200">
+                <p className="text-xs">{error}</p>
+              </TooltipContent>
             )}
-          </Button>
+          </Tooltip>
+
+          {status === "failed" && onRetry && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={onRetry}
+              disabled={isRetrying}
+              className="h-7 w-7 p-0 text-slate-400 hover:text-amber-500 hover:bg-slate-800"
+            >
+              {isRetrying ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <RefreshCw className="h-4 w-4" />
+              )}
+            </Button>
+          )}
+        </div>
+        
+        {error && status === "failed" && (
+          <p className="text-xs text-red-400 max-w-xs">{error}</p>
         )}
       </div>
     </TooltipProvider>
