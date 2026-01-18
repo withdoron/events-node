@@ -16,7 +16,7 @@ import { toast } from "sonner";
 
 import EventCard from "@/components/events/EventCard";
 import EventTable from "@/components/events/EventTable";
-import EventForm from "@/components/events/EventForm";
+import EventFormV2 from "@/components/events/EventFormV2";
 import DeleteEventDialog from "@/components/events/DeleteEventDialog";
 
 const EVENT_TYPE_LABELS = {
@@ -59,54 +59,58 @@ export default function Events() {
 
   // Create event mutation
   const createMutation = useMutation({
-    mutationFn: async (data) => {
+    mutationFn: async ({ eventData }) => {
       const newEvent = await base44.entities.Event.create({
-        ...data,
-        sync_status: "pending",
+        ...eventData,
+        sync_status: eventData.status === "published" ? "pending" : "not_synced",
       });
       
-      // Trigger sync to Local Lane
-      try {
-        await base44.functions.invoke('syncEventToLocalLane', {
-          eventId: newEvent.id,
-          action: 'create',
-        });
-      } catch (error) {
-        console.error('Sync failed:', error);
+      if (eventData.status === "published") {
+        try {
+          await base44.functions.invoke('syncEventToLocalLane', {
+            eventId: newEvent.id,
+            action: 'create',
+          });
+        } catch (error) {
+          console.error('Sync failed:', error);
+        }
       }
       
       return newEvent;
     },
-    onSuccess: () => {
+    onSuccess: (newEvent) => {
       queryClient.invalidateQueries({ queryKey: ["events"] });
       setFormOpen(false);
-      toast.success("Event created and syncing to Local Lane!");
+      toast.success(newEvent.status === "draft" ? "Draft saved!" : "Event published!");
     },
   });
 
   // Update event mutation
   const updateMutation = useMutation({
-    mutationFn: async ({ id, data }) => {
-      await base44.entities.Event.update(id, {
-        ...data,
-        sync_status: "pending",
+    mutationFn: async ({ id, eventData }) => {
+      const updatedEvent = await base44.entities.Event.update(id, {
+        ...eventData,
+        sync_status: eventData.status === "published" ? "pending" : "not_synced",
       });
       
-      // Trigger sync to Local Lane
-      try {
-        await base44.functions.invoke('syncEventToLocalLane', {
-          eventId: id,
-          action: 'update',
-        });
-      } catch (error) {
-        console.error('Sync failed:', error);
+      if (eventData.status === "published") {
+        try {
+          await base44.functions.invoke('syncEventToLocalLane', {
+            eventId: id,
+            action: 'update',
+          });
+        } catch (error) {
+          console.error('Sync failed:', error);
+        }
       }
+      
+      return updatedEvent;
     },
-    onSuccess: () => {
+    onSuccess: (updatedEvent) => {
       queryClient.invalidateQueries({ queryKey: ["events"] });
       setFormOpen(false);
       setEditingEvent(null);
-      toast.success("Event updated and syncing to Local Lane!");
+      toast.success(updatedEvent.status === "draft" ? "Draft updated!" : "Event updated!");
     },
   });
 
@@ -125,11 +129,11 @@ export default function Events() {
     },
   });
 
-  const handleFormSubmit = (data) => {
+  const handleFormSubmit = (eventData, asDraft) => {
     if (editingEvent) {
-      updateMutation.mutate({ id: editingEvent.id, data });
+      updateMutation.mutate({ id: editingEvent.id, eventData });
     } else {
-      createMutation.mutate(data);
+      createMutation.mutate({ eventData, asDraft });
     }
   };
 
@@ -352,7 +356,7 @@ export default function Events() {
       </div>
 
       {/* Event Form Dialog */}
-      <EventForm
+      <EventFormV2
         open={formOpen}
         onOpenChange={setFormOpen}
         event={editingEvent}

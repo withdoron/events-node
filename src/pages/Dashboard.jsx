@@ -17,7 +17,7 @@ import { format, startOfMonth, endOfMonth, isAfter, isBefore } from "date-fns";
 import StatsCard from "@/components/ui/StatsCard";
 import MiniCalendar from "@/components/events/MiniCalendar";
 import EventTable from "@/components/events/EventTable";
-import EventForm from "@/components/events/EventForm";
+import EventFormV2 from "@/components/events/EventFormV2";
 import DeleteEventDialog from "@/components/events/DeleteEventDialog";
 
 export default function Dashboard() {
@@ -46,29 +46,31 @@ export default function Dashboard() {
 
   // Create event mutation
   const createMutation = useMutation({
-    mutationFn: async (data) => {
+    mutationFn: async ({ eventData }) => {
       const newEvent = await base44.entities.Event.create({
-        ...data,
-        sync_status: "pending",
+        ...eventData,
+        sync_status: eventData.status === "published" ? "pending" : "not_synced",
       });
       
-      // Trigger sync to Local Lane
-      try {
-        await base44.functions.invoke('syncEventToLocalLane', {
-          eventId: newEvent.id,
-          action: 'create',
-        });
-      } catch (error) {
-        console.error('Sync failed:', error);
+      // Only sync if publishing
+      if (eventData.status === "published") {
+        try {
+          await base44.functions.invoke('syncEventToLocalLane', {
+            eventId: newEvent.id,
+            action: 'create',
+          });
+        } catch (error) {
+          console.error('Sync failed:', error);
+        }
       }
       
       return newEvent;
     },
-    onSuccess: () => {
+    onSuccess: (newEvent) => {
       queryClient.invalidateQueries({ queryKey: ["events"] });
       setFormOpen(false);
       setEditingEvent(null);
-      toast.success("Event created and syncing to Local Lane!");
+      toast.success(newEvent.status === "draft" ? "Draft saved!" : "Event published & syncing!");
     },
     onError: () => {
       toast.error("Failed to create event");
@@ -77,27 +79,31 @@ export default function Dashboard() {
 
   // Update event mutation
   const updateMutation = useMutation({
-    mutationFn: async ({ id, data }) => {
-      await base44.entities.Event.update(id, {
-        ...data,
-        sync_status: "pending",
+    mutationFn: async ({ id, eventData }) => {
+      const updatedEvent = await base44.entities.Event.update(id, {
+        ...eventData,
+        sync_status: eventData.status === "published" ? "pending" : "not_synced",
       });
       
-      // Trigger sync to Local Lane
-      try {
-        await base44.functions.invoke('syncEventToLocalLane', {
-          eventId: id,
-          action: 'update',
-        });
-      } catch (error) {
-        console.error('Sync failed:', error);
+      // Only sync if published
+      if (eventData.status === "published") {
+        try {
+          await base44.functions.invoke('syncEventToLocalLane', {
+            eventId: id,
+            action: 'update',
+          });
+        } catch (error) {
+          console.error('Sync failed:', error);
+        }
       }
+      
+      return updatedEvent;
     },
-    onSuccess: () => {
+    onSuccess: (updatedEvent) => {
       queryClient.invalidateQueries({ queryKey: ["events"] });
       setFormOpen(false);
       setEditingEvent(null);
-      toast.success("Event updated and syncing to Local Lane!");
+      toast.success(updatedEvent.status === "draft" ? "Draft updated!" : "Event updated & syncing!");
     },
     onError: () => {
       toast.error("Failed to update event");
@@ -123,11 +129,11 @@ export default function Dashboard() {
   });
 
   // Handle form submit
-  const handleFormSubmit = (data) => {
+  const handleFormSubmit = (eventData, asDraft) => {
     if (editingEvent) {
-      updateMutation.mutate({ id: editingEvent.id, data });
+      updateMutation.mutate({ id: editingEvent.id, eventData });
     } else {
-      createMutation.mutate(data);
+      createMutation.mutate({ eventData, asDraft });
     }
   };
 
@@ -325,7 +331,7 @@ export default function Dashboard() {
       </div>
 
       {/* Event Form Dialog */}
-      <EventForm
+      <EventFormV2
         open={formOpen}
         onOpenChange={setFormOpen}
         event={editingEvent}
