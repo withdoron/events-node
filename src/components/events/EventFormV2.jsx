@@ -994,7 +994,7 @@ export default function EventFormV2({
                 value={formData.capacity}
                 onChange={(e) => setFormData({ ...formData, capacity: e.target.value })}
                 placeholder="e.g., 50"
-                className="bg-slate-800 border-slate-700 text-slate-100 focus:border-amber-500"
+                className="bg-slate-800 border-slate-700 text-slate-100 focus:border-amber-500 hover:border-amber-500/50 transition-colors"
               />
               <p className="text-xs text-slate-500">Leave blank for unlimited capacity</p>
             </div>
