@@ -60,6 +60,24 @@ export default function Settings() {
     }
   }, [organization]);
 
+  // Load hub settings from environment/secrets
+  useEffect(() => {
+    const loadHubSettings = async () => {
+      try {
+        // In a real implementation, you'd fetch these from your backend
+        // For now, we'll use placeholder values
+        setHubSettings({
+          api_key: process.env.LOCAL_LANE_API_KEY || "",
+          spoke_id: process.env.SPOKE_ID || "",
+          webhook_secret: process.env.SPOKE_WEBHOOK_SECRET || "",
+        });
+      } catch (error) {
+        console.error("Failed to load hub settings:", error);
+      }
+    };
+    loadHubSettings();
+  }, []);
+
   const updateMutation = useMutation({
     mutationFn: (data) => {
       if (organization) {
