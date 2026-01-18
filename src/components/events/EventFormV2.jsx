@@ -1,0 +1,1049 @@
+import { useState, useEffect, useRef } from "react";
+import { format, addMinutes } from "date-fns";
+import { 
+  X, Loader2, CalendarIcon, Info, Upload, Trash2, GripVertical,
+  MapPin, Video, Clock, DollarSign, Users, AlertCircle
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Switch } from "@/components/ui/switch";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Calendar } from "@/components/ui/calendar";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { base44 } from "@/api/base44Client";
+import { toast } from "sonner";
+import { cn } from "@/lib/utils";
+
+const EVENT_TYPES = [
+  { value: "markets_fairs", label: "Markets & Fairs" },
+  { value: "live_music", label: "Live Music" },
+  { value: "food_drink", label: "Food & Drink" },
+  { value: "workshops_classes", label: "Workshops & Classes" },
+  { value: "sports_active", label: "Sports & Active" },
+  { value: "art_culture", label: "Art & Culture" },
+  { value: "meetings_gatherings", label: "Meetings & Gatherings" },
+  { value: "other", label: "Other" },
+];
+
+const NETWORKS = [
+  "Homeschool Community",
+  "Recess",
+  "Creative Alliance",
+  "Local Parents Network",
+  "Arts Council",
+  "Fitness Coalition",
+];
+
+const DURATION_PRESETS = [
+  { label: "30 min", minutes: 30 },
+  { label: "1 hr", minutes: 60 },
+  { label: "1.5 hrs", minutes: 90 },
+  { label: "2 hrs", minutes: 120 },
+  { label: "3 hrs", minutes: 180 },
+  { label: "Custom", minutes: null },
+];
+
+const AGE_PRESETS = [
+  "All Ages",
+  "5-12",
+  "13-17",
+  "Adults (18+)",
+  "Seniors (65+)",
+  "Custom",
+];
+
+const ACCESSIBILITY_OPTIONS = [
+  { value: "wheelchair_accessible", label: "Wheelchair accessible" },
+  { value: "sensory_friendly", label: "Sensory-friendly option available" },
+  { value: "childcare_provided", label: "Childcare provided" },
+  { value: "asl_interpreter", label: "ASL interpreter available" },
+  { value: "free_admission", label: "Free admission option" },
+];
+
+export default function EventFormV2({
+  open,
+  onOpenChange,
+  event,
+  onSubmit,
+  isSubmitting,
+  organizationTier = "basic",
+}) {
+  const [formData, setFormData] = useState({
+    title: "",
+    description: "",
+    start_date: null,
+    start_time: "10:00",
+    duration_minutes: 60,
+    is_all_day: false,
+    location: "",
+    is_virtual: false,
+    virtual_url: "",
+    virtual_platform: "",
+    is_location_tbd: false,
+    images: [],
+    pricing_type: "free",
+    price: "",
+    ticket_types: [],
+    is_pay_what_you_wish: false,
+    min_price: "",
+    event_types: [],
+    networks: [],
+    age_info: "",
+    age_preset: "All Ages",
+    capacity: "",
+    is_recurring: false,
+    recurring_pattern: "weekly",
+    recurring_days: [],
+    recurring_end_date: null,
+    accessibility_features: [],
+    accepts_rsvps: true,
+    additional_notes: "",
+    punch_pass_eligible: false,
+    status: "draft",
+  });
+
+  const [errors, setErrors] = useState({});
+  const [customDuration, setCustomDuration] = useState("");
+  const [customAge, setCustomAge] = useState("");
+  const [lastSaved, setLastSaved] = useState(null);
+  const autoSaveTimer = useRef(null);
+
+  // Auto-save functionality
+  useEffect(() => {
+    if (!event && formData.title) {
+      if (autoSaveTimer.current) clearTimeout(autoSaveTimer.current);
+      autoSaveTimer.current = setTimeout(() => {
+        localStorage.setItem("event_draft", JSON.stringify(formData));
+        setLastSaved(new Date());
+      }, 30000); // 30 seconds
+    }
+    return () => {
+      if (autoSaveTimer.current) clearTimeout(autoSaveTimer.current);
+    };
+  }, [formData, event]);
+
+  // Load draft or event data
+  useEffect(() => {
+    if (event) {
+      const startDate = event.start_date ? new Date(event.start_date) : null;
+      setFormData({
+        title: event.title || "",
+        description: event.description || "",
+        start_date: startDate,
+        start_time: startDate ? format(startDate, "HH:mm") : "10:00",
+        duration_minutes: event.duration_minutes || 60,
+        is_all_day: event.is_all_day || false,
+        location: event.location || "",
+        is_virtual: event.is_virtual || false,
+        virtual_url: event.virtual_url || "",
+        virtual_platform: event.virtual_platform || "",
+        is_location_tbd: event.is_location_tbd || false,
+        images: event.images || [],
+        pricing_type: event.pricing_type || "free",
+        price: event.price || "",
+        ticket_types: event.ticket_types || [],
+        is_pay_what_you_wish: event.is_pay_what_you_wish || false,
+        min_price: event.min_price || "",
+        event_types: event.event_types || [],
+        networks: event.networks || [],
+        age_info: event.age_info || "",
+        age_preset: "Custom",
+        capacity: event.capacity || "",
+        is_recurring: event.is_recurring || false,
+        recurring_pattern: event.recurring_pattern || "weekly",
+        recurring_days: event.recurring_days || [],
+        recurring_end_date: event.recurring_end_date ? new Date(event.recurring_end_date) : null,
+        accessibility_features: event.accessibility_features || [],
+        accepts_rsvps: event.accepts_rsvps ?? true,
+        additional_notes: event.additional_notes || "",
+        punch_pass_eligible: event.punch_pass_eligible || false,
+        status: event.status || "draft",
+      });
+    } else {
+      const saved = localStorage.getItem("event_draft");
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          setFormData({ ...formData, ...parsed });
+          toast.info("Draft restored from last session");
+        } catch (e) {
+          console.error("Failed to parse draft:", e);
+        }
+      }
+    }
+    setErrors({});
+  }, [event, open]);
+
+  const validate = (forPublish = false) => {
+    const newErrors = {};
+    if (!formData.title.trim()) newErrors.title = "Title is required";
+    if (!formData.start_date) newErrors.start_date = "Start date is required";
+    if (!formData.is_virtual && !formData.is_location_tbd && !formData.location.trim()) {
+      newErrors.location = "Location is required";
+    }
+    if (!formData.description.trim())
+      newErrors.description = "Description is required";
+    if (formData.event_types.length === 0)
+      newErrors.event_types = "Select at least one event type";
+    
+    if (formData.pricing_type === "single_price" && (!formData.price || parseFloat(formData.price) <= 0)) {
+      newErrors.price = "Please enter a valid price";
+    }
+    if (formData.pricing_type === "multiple_tickets" && formData.ticket_types.length === 0) {
+      newErrors.ticket_types = "Add at least one ticket type";
+    }
+    if (formData.is_virtual && !formData.virtual_url.trim()) {
+      newErrors.virtual_url = "Virtual meeting link is required";
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const handleImageUpload = async (e) => {
+    const files = Array.from(e.target.files);
+    if (formData.images.length + files.length > 3) {
+      toast.error("Maximum 3 images allowed");
+      return;
+    }
+
+    for (const file of files) {
+      try {
+        const result = await base44.integrations.Core.UploadFile({ file });
+        setFormData(prev => ({
+          ...prev,
+          images: [...prev.images, result.file_url]
+        }));
+      } catch (error) {
+        toast.error("Failed to upload image");
+      }
+    }
+  };
+
+  const removeImage = (index) => {
+    setFormData(prev => ({
+      ...prev,
+      images: prev.images.filter((_, i) => i !== index)
+    }));
+  };
+
+  const addTicketType = () => {
+    setFormData(prev => ({
+      ...prev,
+      ticket_types: [...prev.ticket_types, { name: "", price: "", quantity_limit: null }]
+    }));
+  };
+
+  const updateTicketType = (index, field, value) => {
+    setFormData(prev => ({
+      ...prev,
+      ticket_types: prev.ticket_types.map((t, i) =>
+        i === index ? { ...t, [field]: value } : t
+      )
+    }));
+  };
+
+  const removeTicketType = (index) => {
+    setFormData(prev => ({
+      ...prev,
+      ticket_types: prev.ticket_types.filter((_, i) => i !== index)
+    }));
+  };
+
+  const handleSubmit = (asDraft = false) => {
+    if (!validate(!asDraft)) return;
+
+    let startDateTime = formData.start_date;
+    if (formData.start_date && formData.start_time && !formData.is_all_day) {
+      const [hours, minutes] = formData.start_time.split(":");
+      startDateTime = new Date(formData.start_date);
+      startDateTime.setHours(parseInt(hours), parseInt(minutes));
+    }
+
+    const endDateTime = formData.is_all_day ? null : 
+      addMinutes(startDateTime, formData.duration_minutes);
+
+    const submitData = {
+      title: formData.title.trim(),
+      description: formData.description.trim(),
+      start_date: startDateTime?.toISOString(),
+      end_date: endDateTime?.toISOString() || null,
+      duration_minutes: formData.duration_minutes,
+      is_all_day: formData.is_all_day,
+      location: formData.location.trim() || null,
+      is_virtual: formData.is_virtual,
+      virtual_url: formData.virtual_url.trim() || null,
+      virtual_platform: formData.virtual_platform || null,
+      is_location_tbd: formData.is_location_tbd,
+      images: formData.images,
+      pricing_type: formData.pricing_type,
+      price: formData.pricing_type === "single_price" ? parseFloat(formData.price) : null,
+      ticket_types: formData.pricing_type === "multiple_tickets" ? formData.ticket_types : null,
+      is_pay_what_you_wish: formData.is_pay_what_you_wish,
+      min_price: formData.is_pay_what_you_wish ? parseFloat(formData.min_price) : null,
+      event_types: formData.event_types,
+      networks: formData.networks,
+      age_info: formData.age_preset === "Custom" ? customAge : formData.age_preset,
+      capacity: formData.capacity ? parseInt(formData.capacity) : null,
+      is_recurring: formData.is_recurring,
+      recurring_pattern: formData.is_recurring ? formData.recurring_pattern : null,
+      recurring_days: formData.is_recurring ? formData.recurring_days : null,
+      recurring_end_date: formData.is_recurring && formData.recurring_end_date ? 
+        formData.recurring_end_date.toISOString() : null,
+      accessibility_features: formData.accessibility_features,
+      accepts_rsvps: formData.accepts_rsvps,
+      additional_notes: formData.additional_notes.trim() || null,
+      punch_pass_eligible: organizationTier === "tier2" ? formData.punch_pass_eligible : false,
+      status: asDraft ? "draft" : "published",
+    };
+
+    onSubmit(submitData, asDraft);
+    if (!asDraft) {
+      localStorage.removeItem("event_draft");
+    }
+  };
+
+  const toggleEventType = (type) => {
+    setFormData(prev => ({
+      ...prev,
+      event_types: prev.event_types.includes(type)
+        ? prev.event_types.filter(t => t !== type)
+        : [...prev.event_types, type],
+    }));
+  };
+
+  const toggleNetwork = (network) => {
+    setFormData(prev => ({
+      ...prev,
+      networks: prev.networks.includes(network)
+        ? prev.networks.filter(n => n !== network)
+        : [...prev.networks, network],
+    }));
+  };
+
+  const toggleAccessibility = (feature) => {
+    setFormData(prev => ({
+      ...prev,
+      accessibility_features: prev.accessibility_features.includes(feature)
+        ? prev.accessibility_features.filter(f => f !== feature)
+        : [...prev.accessibility_features, feature],
+    }));
+  };
+
+  const getEndTime = () => {
+    if (!formData.start_date || !formData.start_time || formData.is_all_day) return "";
+    const [hours, minutes] = formData.start_time.split(":");
+    const start = new Date(formData.start_date);
+    start.setHours(parseInt(hours), parseInt(minutes));
+    const end = addMinutes(start, formData.duration_minutes);
+    return format(end, "h:mm a");
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="bg-slate-900 border-slate-800 max-w-4xl max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle className="text-2xl font-bold text-slate-100 flex items-center justify-between">
+            <span>{event ? "Edit Event" : "Create New Event"}</span>
+            {lastSaved && (
+              <span className="text-xs text-slate-500 font-normal">
+                Last saved: {format(lastSaved, "h:mm a")}
+              </span>
+            )}
+          </DialogTitle>
+        </DialogHeader>
+
+        <div className="space-y-8 py-4">
+          {/* Section 1: Basic Event Info */}
+          <div className="space-y-6 p-6 bg-slate-800/30 rounded-xl">
+            <h3 className="text-lg font-bold text-slate-100 flex items-center gap-2">
+              <Info className="h-5 w-5 text-amber-500" />
+              Basic Information
+            </h3>
+
+            {/* Title */}
+            <div className="space-y-2">
+              <Label className="text-slate-200">
+                Event Title <span className="text-red-400">*</span>
+              </Label>
+              <Input
+                value={formData.title}
+                onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                placeholder="e.g., Summer Art Workshop"
+                maxLength={100}
+                className="bg-slate-800 border-slate-700 text-slate-100 placeholder:text-slate-500 focus:border-amber-500"
+              />
+              <p className="text-xs text-slate-500">{formData.title.length} / 100 characters</p>
+              {errors.title && <p className="text-red-400 text-sm">{errors.title}</p>}
+            </div>
+
+            {/* Date & Time */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label className="text-slate-200">
+                  Start Date <span className="text-red-400">*</span>
+                </Label>
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <Button
+                      variant="outline"
+                      className={cn(
+                        "w-full justify-start text-left bg-slate-800 border-slate-700 hover:bg-slate-700",
+                        !formData.start_date && "text-slate-500"
+                      )}
+                    >
+                      <CalendarIcon className="mr-2 h-4 w-4" />
+                      {formData.start_date ? format(formData.start_date, "PPP") : "Select date"}
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-auto p-0 bg-slate-900 border-slate-700">
+                    <Calendar
+                      mode="single"
+                      selected={formData.start_date}
+                      onSelect={(date) => setFormData({ ...formData, start_date: date })}
+                      initialFocus
+                      className="bg-slate-900"
+                    />
+                  </PopoverContent>
+                </Popover>
+                {errors.start_date && <p className="text-red-400 text-sm">{errors.start_date}</p>}
+              </div>
+
+              {!formData.is_all_day && (
+                <div className="space-y-2">
+                  <Label className="text-slate-200">Start Time</Label>
+                  <Input
+                    type="time"
+                    value={formData.start_time}
+                    onChange={(e) => setFormData({ ...formData, start_time: e.target.value })}
+                    className="bg-slate-800 border-slate-700 text-slate-100 focus:border-amber-500"
+                  />
+                </div>
+              )}
+            </div>
+
+            {/* All-Day Toggle */}
+            <div className="flex items-center gap-3">
+              <Checkbox
+                id="all-day"
+                checked={formData.is_all_day}
+                onCheckedChange={(checked) => setFormData({ ...formData, is_all_day: checked })}
+              />
+              <Label htmlFor="all-day" className="text-slate-300 cursor-pointer">
+                This is an all-day event
+              </Label>
+            </div>
+
+            {/* Duration */}
+            {!formData.is_all_day && (
+              <div className="space-y-3">
+                <Label className="text-slate-200">Duration</Label>
+                <div className="flex flex-wrap gap-2">
+                  {DURATION_PRESETS.map((preset) => (
+                    <button
+                      key={preset.label}
+                      type="button"
+                      onClick={() => {
+                        if (preset.minutes) {
+                          setFormData({ ...formData, duration_minutes: preset.minutes });
+                        }
+                      }}
+                      className={cn(
+                        "px-4 py-2 rounded-lg text-sm font-medium transition-all",
+                        formData.duration_minutes === preset.minutes
+                          ? "bg-amber-500 text-black"
+                          : "bg-slate-800 text-slate-300 border border-slate-700 hover:border-amber-500"
+                      )}
+                    >
+                      {preset.label}
+                    </button>
+                  ))}
+                </div>
+                {formData.duration_minutes && (
+                  <p className="text-sm text-slate-400">
+                    Event runs {formData.start_time} – {getEndTime()} ({formData.duration_minutes} minutes)
+                  </p>
+                )}
+              </div>
+            )}
+
+            {/* Location Options */}
+            <div className="space-y-4">
+              <div className="flex flex-wrap gap-4">
+                <div className="flex items-center gap-3">
+                  <Checkbox
+                    id="virtual"
+                    checked={formData.is_virtual}
+                    onCheckedChange={(checked) => setFormData({ ...formData, is_virtual: checked })}
+                  />
+                  <Label htmlFor="virtual" className="text-slate-300 cursor-pointer flex items-center gap-2">
+                    <Video className="h-4 w-4" />
+                    Virtual/Online Event
+                  </Label>
+                </div>
+                <div className="flex items-center gap-3">
+                  <Checkbox
+                    id="tbd"
+                    checked={formData.is_location_tbd}
+                    onCheckedChange={(checked) => setFormData({ ...formData, is_location_tbd: checked })}
+                  />
+                  <Label htmlFor="tbd" className="text-slate-300 cursor-pointer">
+                    Location TBD
+                  </Label>
+                </div>
+              </div>
+
+              {formData.is_virtual ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label className="text-slate-200">
+                      Virtual Meeting Link <span className="text-red-400">*</span>
+                    </Label>
+                    <Input
+                      value={formData.virtual_url}
+                      onChange={(e) => setFormData({ ...formData, virtual_url: e.target.value })}
+                      placeholder="https://zoom.us/j/..."
+                      className="bg-slate-800 border-slate-700 text-slate-100 focus:border-amber-500"
+                    />
+                    {errors.virtual_url && <p className="text-red-400 text-sm">{errors.virtual_url}</p>}
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-slate-200">Platform</Label>
+                    <Select
+                      value={formData.virtual_platform}
+                      onValueChange={(value) => setFormData({ ...formData, virtual_platform: value })}
+                    >
+                      <SelectTrigger className="bg-slate-800 border-slate-700 text-slate-100">
+                        <SelectValue placeholder="Select platform" />
+                      </SelectTrigger>
+                      <SelectContent className="bg-slate-800 border-slate-700">
+                        <SelectItem value="zoom">Zoom</SelectItem>
+                        <SelectItem value="google_meet">Google Meet</SelectItem>
+                        <SelectItem value="teams">Microsoft Teams</SelectItem>
+                        <SelectItem value="other">Other</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  <Label className="text-slate-200">
+                    Location {!formData.is_location_tbd && <span className="text-red-400">*</span>}
+                  </Label>
+                  <Input
+                    value={formData.location}
+                    onChange={(e) => setFormData({ ...formData, location: e.target.value })}
+                    placeholder={formData.is_location_tbd ? "Location to be announced" : "e.g., 123 Main St, Austin, TX"}
+                    disabled={formData.is_location_tbd}
+                    className="bg-slate-800 border-slate-700 text-slate-100 placeholder:text-slate-500 focus:border-amber-500"
+                  />
+                  {errors.location && <p className="text-red-400 text-sm">{errors.location}</p>}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Section 2: Event Details */}
+          <div className="space-y-6 p-6 bg-slate-800/30 rounded-xl">
+            <h3 className="text-lg font-bold text-slate-100">Event Details</h3>
+
+            {/* Description */}
+            <div className="space-y-2">
+              <Label className="text-slate-200">
+                Description <span className="text-red-400">*</span>
+              </Label>
+              <Textarea
+                value={formData.description}
+                onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                placeholder="Describe your event... Include what's happening, who should attend, what to bring, etc."
+                rows={6}
+                maxLength={2000}
+                className="bg-slate-800 border-slate-700 text-slate-100 placeholder:text-slate-500 focus:border-amber-500 resize-none"
+              />
+              <p className="text-xs text-slate-500">
+                {formData.description.length} / 2000 characters
+                {formData.description.length < 100 && " • 100+ characters recommended"}
+              </p>
+              {errors.description && <p className="text-red-400 text-sm">{errors.description}</p>}
+            </div>
+
+            {/* Images */}
+            <div className="space-y-3">
+              <Label className="text-slate-200">Event Images (Max 3)</Label>
+              <p className="text-xs text-slate-500">First image will be the hero image. Recommended: 1200×675px (16:9)</p>
+              
+              <div className="flex flex-wrap gap-4">
+                {formData.images.map((img, index) => (
+                  <div key={index} className="relative group">
+                    <img src={img} alt="" className="w-32 h-32 object-cover rounded-lg" />
+                    <div className="absolute top-1 right-1 bg-slate-900/80 px-2 py-1 rounded text-xs text-slate-300">
+                      {index === 0 ? "Hero" : `Image ${index + 1}`}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => removeImage(index)}
+                      className="absolute bottom-1 right-1 p-1 bg-red-600 rounded hover:bg-red-700 opacity-0 group-hover:opacity-100 transition-opacity"
+                    >
+                      <Trash2 className="h-4 w-4 text-white" />
+                    </button>
+                  </div>
+                ))}
+                
+                {formData.images.length < 3 && (
+                  <label className="w-32 h-32 border-2 border-dashed border-slate-700 rounded-lg flex flex-col items-center justify-center cursor-pointer hover:border-amber-500 transition-colors">
+                    <Upload className="h-6 w-6 text-slate-500" />
+                    <span className="text-xs text-slate-500 mt-1">Upload</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      onChange={handleImageUpload}
+                      className="hidden"
+                    />
+                  </label>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Section 3: Pricing */}
+          <div className="space-y-6 p-6 bg-slate-800/30 rounded-xl">
+            <h3 className="text-lg font-bold text-slate-100 flex items-center gap-2">
+              <DollarSign className="h-5 w-5 text-amber-500" />
+              Pricing & Tickets
+            </h3>
+
+            {/* Pricing Type Selector */}
+            <div className="space-y-3">
+              <Label className="text-slate-200">Pricing Type</Label>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+                {["free", "single_price", "multiple_tickets", "pay_what_you_wish"].map((type) => (
+                  <button
+                    key={type}
+                    type="button"
+                    onClick={() => setFormData({ ...formData, pricing_type: type })}
+                    className={cn(
+                      "px-3 py-2 rounded-lg text-sm font-medium transition-all",
+                      formData.pricing_type === type
+                        ? "bg-amber-500 text-black"
+                        : "bg-slate-800 text-slate-300 border border-slate-700"
+                    )}
+                  >
+                    {type === "free" && "Free"}
+                    {type === "single_price" && "Single Price"}
+                    {type === "multiple_tickets" && "Multiple Tickets"}
+                    {type === "pay_what_you_wish" && "Pay What You Wish"}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Single Price */}
+            {formData.pricing_type === "single_price" && (
+              <div className="space-y-2">
+                <Label className="text-slate-200">
+                  Price <span className="text-red-400">*</span>
+                </Label>
+                <div className="relative">
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">$</span>
+                  <Input
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    value={formData.price}
+                    onChange={(e) => setFormData({ ...formData, price: e.target.value })}
+                    placeholder="0.00"
+                    className="bg-slate-800 border-slate-700 text-slate-100 pl-8 focus:border-amber-500"
+                  />
+                </div>
+                {errors.price && <p className="text-red-400 text-sm">{errors.price}</p>}
+              </div>
+            )}
+
+            {/* Multiple Tickets */}
+            {formData.pricing_type === "multiple_tickets" && (
+              <div className="space-y-3">
+                {formData.ticket_types.map((ticket, index) => (
+                  <div key={index} className="flex gap-2 items-start p-3 bg-slate-800 rounded-lg">
+                    <div className="flex-1 grid grid-cols-3 gap-2">
+                      <Input
+                        placeholder="Tier name"
+                        value={ticket.name}
+                        onChange={(e) => updateTicketType(index, "name", e.target.value)}
+                        className="bg-slate-700 border-slate-600 text-slate-100"
+                      />
+                      <Input
+                        type="number"
+                        placeholder="Price"
+                        value={ticket.price}
+                        onChange={(e) => updateTicketType(index, "price", e.target.value)}
+                        className="bg-slate-700 border-slate-600 text-slate-100"
+                      />
+                      <Input
+                        type="number"
+                        placeholder="Limit (optional)"
+                        value={ticket.quantity_limit || ""}
+                        onChange={(e) => updateTicketType(index, "quantity_limit", e.target.value ? parseInt(e.target.value) : null)}
+                        className="bg-slate-700 border-slate-600 text-slate-100"
+                      />
+                    </div>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => removeTicketType(index)}
+                      className="text-red-400 hover:text-red-300"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </div>
+                ))}
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={addTicketType}
+                  className="w-full border-slate-700 text-slate-300 hover:bg-slate-800"
+                >
+                  + Add Ticket Type
+                </Button>
+                {errors.ticket_types && <p className="text-red-400 text-sm">{errors.ticket_types}</p>}
+              </div>
+            )}
+
+            {/* Pay What You Wish */}
+            {formData.pricing_type === "pay_what_you_wish" && (
+              <div className="space-y-2">
+                <Label className="text-slate-200">Minimum Suggested Price</Label>
+                <div className="relative">
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">$</span>
+                  <Input
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    value={formData.min_price}
+                    onChange={(e) => setFormData({ ...formData, min_price: e.target.value })}
+                    placeholder="5.00"
+                    className="bg-slate-800 border-slate-700 text-slate-100 pl-8 focus:border-amber-500"
+                  />
+                </div>
+              </div>
+            )}
+
+            {/* Punch Pass */}
+            {organizationTier === "tier2" && (
+              <div className="flex items-center gap-3 p-4 bg-amber-500/10 border border-amber-500/30 rounded-xl">
+                <Checkbox
+                  id="punch_pass"
+                  checked={formData.punch_pass_eligible}
+                  onCheckedChange={(checked) => setFormData({ ...formData, punch_pass_eligible: checked })}
+                />
+                <div>
+                  <Label htmlFor="punch_pass" className="text-amber-500 font-medium cursor-pointer">
+                    Punch Pass Eligible
+                  </Label>
+                  <p className="text-slate-400 text-sm">This event accepts Punch Pass payments</p>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Section 4: Categorization */}
+          <div className="space-y-6 p-6 bg-slate-800/30 rounded-xl">
+            <h3 className="text-lg font-bold text-slate-100">Categorization</h3>
+
+            {/* Event Types */}
+            <div className="space-y-3">
+              <Label className="text-slate-200">
+                Event Type <span className="text-red-400">*</span>
+              </Label>
+              <div className="flex flex-wrap gap-2">
+                {EVENT_TYPES.map((type) => (
+                  <button
+                    key={type.value}
+                    type="button"
+                    onClick={() => toggleEventType(type.value)}
+                    className={cn(
+                      "px-4 py-2 rounded-lg text-sm font-medium transition-all",
+                      formData.event_types.includes(type.value)
+                        ? "bg-amber-500 text-black"
+                        : "bg-slate-800 text-slate-300 border border-slate-700"
+                    )}
+                  >
+                    {type.label}
+                  </button>
+                ))}
+              </div>
+              {errors.event_types && <p className="text-red-400 text-sm">{errors.event_types}</p>}
+            </div>
+
+            {/* Networks */}
+            <div className="space-y-3">
+              <Label className="text-slate-200">Networks/Communities (Optional)</Label>
+              <div className="flex flex-wrap gap-2">
+                {NETWORKS.map((network) => (
+                  <button
+                    key={network}
+                    type="button"
+                    onClick={() => toggleNetwork(network)}
+                    className={cn(
+                      "px-4 py-2 rounded-lg text-sm font-medium transition-all",
+                      formData.networks.includes(network)
+                        ? "bg-amber-500/20 text-amber-500 border border-amber-500"
+                        : "bg-slate-800 text-slate-400 border border-slate-700"
+                    )}
+                  >
+                    {network}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Age/Audience */}
+            <div className="space-y-3">
+              <Label className="text-slate-200">Age/Audience Info (Optional)</Label>
+              <div className="flex flex-wrap gap-2">
+                {AGE_PRESETS.map((preset) => (
+                  <button
+                    key={preset}
+                    type="button"
+                    onClick={() => setFormData({ ...formData, age_preset: preset })}
+                    className={cn(
+                      "px-4 py-2 rounded-lg text-sm font-medium transition-all",
+                      formData.age_preset === preset
+                        ? "bg-amber-500 text-black"
+                        : "bg-slate-800 text-slate-300 border border-slate-700"
+                    )}
+                  >
+                    {preset}
+                  </button>
+                ))}
+              </div>
+              {formData.age_preset === "Custom" && (
+                <Input
+                  value={customAge}
+                  onChange={(e) => setCustomAge(e.target.value)}
+                  placeholder="e.g., Families with young children"
+                  className="bg-slate-800 border-slate-700 text-slate-100 focus:border-amber-500"
+                />
+              )}
+            </div>
+
+            {/* Capacity */}
+            <div className="space-y-2">
+              <Label className="text-slate-200">Capacity (Optional)</Label>
+              <Input
+                type="number"
+                min="1"
+                value={formData.capacity}
+                onChange={(e) => setFormData({ ...formData, capacity: e.target.value })}
+                placeholder="e.g., 50"
+                className="bg-slate-800 border-slate-700 text-slate-100 focus:border-amber-500"
+              />
+              <p className="text-xs text-slate-500">Leave blank for unlimited capacity</p>
+            </div>
+          </div>
+
+          {/* Section 5: Recurring Events */}
+          <div className="space-y-6 p-6 bg-slate-800/30 rounded-xl">
+            <div className="flex items-center gap-3">
+              <Checkbox
+                id="recurring"
+                checked={formData.is_recurring}
+                onCheckedChange={(checked) => setFormData({ ...formData, is_recurring: checked })}
+              />
+              <Label htmlFor="recurring" className="text-slate-200 font-bold cursor-pointer">
+                This event repeats
+              </Label>
+            </div>
+
+            {formData.is_recurring && (
+              <div className="space-y-4 pl-7">
+                <div className="space-y-2">
+                  <Label className="text-slate-200">Pattern</Label>
+                  <Select
+                    value={formData.recurring_pattern}
+                    onValueChange={(value) => setFormData({ ...formData, recurring_pattern: value })}
+                  >
+                    <SelectTrigger className="bg-slate-800 border-slate-700 text-slate-100">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent className="bg-slate-800 border-slate-700">
+                      <SelectItem value="weekly">Weekly</SelectItem>
+                      <SelectItem value="biweekly">Bi-weekly</SelectItem>
+                      <SelectItem value="monthly">Monthly</SelectItem>
+                      <SelectItem value="custom">Custom</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {formData.recurring_pattern === "weekly" && (
+                  <div className="space-y-2">
+                    <Label className="text-slate-200">Repeats on</Label>
+                    <div className="flex flex-wrap gap-2">
+                      {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((day) => (
+                        <button
+                          key={day}
+                          type="button"
+                          onClick={() => {
+                            const days = formData.recurring_days.includes(day)
+                              ? formData.recurring_days.filter(d => d !== day)
+                              : [...formData.recurring_days, day];
+                            setFormData({ ...formData, recurring_days: days });
+                          }}
+                          className={cn(
+                            "px-3 py-1 rounded text-sm",
+                            formData.recurring_days.includes(day)
+                              ? "bg-amber-500 text-black"
+                              : "bg-slate-800 text-slate-300 border border-slate-700"
+                          )}
+                        >
+                          {day}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <div className="space-y-2">
+                  <Label className="text-slate-200">Ends on (Optional)</Label>
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <Button
+                        variant="outline"
+                        className="w-full justify-start text-left bg-slate-800 border-slate-700"
+                      >
+                        <CalendarIcon className="mr-2 h-4 w-4" />
+                        {formData.recurring_end_date ? format(formData.recurring_end_date, "PPP") : "Select end date"}
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0 bg-slate-900 border-slate-700">
+                      <Calendar
+                        mode="single"
+                        selected={formData.recurring_end_date}
+                        onSelect={(date) => setFormData({ ...formData, recurring_end_date: date })}
+                        className="bg-slate-900"
+                      />
+                    </PopoverContent>
+                  </Popover>
+                </div>
+
+                <div className="p-3 bg-amber-500/10 border border-amber-500/30 rounded-lg">
+                  <p className="text-xs text-amber-500">
+                    <AlertCircle className="h-3 w-3 inline mr-1" />
+                    Each occurrence will be created as a separate event
+                  </p>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Section 6: Accessibility */}
+          <div className="space-y-6 p-6 bg-slate-800/30 rounded-xl">
+            <h3 className="text-lg font-bold text-slate-100 flex items-center gap-2">
+              <Users className="h-5 w-5 text-amber-500" />
+              Accessibility & Inclusion
+            </h3>
+
+            <div className="space-y-3">
+              {ACCESSIBILITY_OPTIONS.map((option) => (
+                <div key={option.value} className="flex items-center gap-3">
+                  <Checkbox
+                    id={option.value}
+                    checked={formData.accessibility_features.includes(option.value)}
+                    onCheckedChange={() => toggleAccessibility(option.value)}
+                  />
+                  <Label htmlFor={option.value} className="text-slate-300 cursor-pointer">
+                    {option.label}
+                  </Label>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Section 7: Additional Settings */}
+          <div className="space-y-6 p-6 bg-slate-800/30 rounded-xl">
+            <h3 className="text-lg font-bold text-slate-100">Additional Settings</h3>
+
+            <div className="flex items-center gap-3">
+              <Checkbox
+                id="rsvps"
+                checked={formData.accepts_rsvps}
+                onCheckedChange={(checked) => setFormData({ ...formData, accepts_rsvps: checked })}
+              />
+              <Label htmlFor="rsvps" className="text-slate-300 cursor-pointer">
+                Accept RSVPs for this event
+              </Label>
+            </div>
+
+            <div className="space-y-2">
+              <Label className="text-slate-200">Additional Notes (Optional)</Label>
+              <Textarea
+                value={formData.additional_notes}
+                onChange={(e) => setFormData({ ...formData, additional_notes: e.target.value })}
+                placeholder="Parking details, what to bring, etc."
+                rows={3}
+                maxLength={500}
+                className="bg-slate-800 border-slate-700 text-slate-100 placeholder:text-slate-500 focus:border-amber-500 resize-none"
+              />
+              <p className="text-xs text-slate-500">{formData.additional_notes.length} / 500 characters</p>
+            </div>
+          </div>
+
+          {/* Submit Buttons */}
+          <div className="flex justify-end gap-3 pt-4 border-t border-slate-800">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => onOpenChange(false)}
+              className="border-slate-600 text-slate-300 hover:bg-slate-800"
+            >
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => handleSubmit(true)}
+              disabled={isSubmitting}
+              className="border-slate-600 text-slate-300 hover:bg-slate-800"
+            >
+              Save as Draft
+            </Button>
+            <Button
+              onClick={() => handleSubmit(false)}
+              disabled={isSubmitting}
+              className="bg-amber-500 hover:bg-amber-400 text-black font-bold px-8"
+            >
+              {isSubmitting ? (
+                <>
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  Publishing...
+                </>
+              ) : (
+                "Publish Event"
+              )}
+            </Button>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
