@@ -980,7 +980,7 @@ export default function EventFormV2({
                   value={customAge}
                   onChange={(e) => setCustomAge(e.target.value)}
                   placeholder="e.g., Families with young children"
-                  className="bg-slate-800 border-slate-700 text-slate-100 focus:border-amber-500"
+                  className="bg-slate-800 border-slate-700 text-slate-100 focus:border-amber-500 hover:border-amber-500/50 transition-colors"
                 />
               )}
             </div>
