@@ -31,6 +31,14 @@ const EVENT_TYPE_LABELS = {
   other: "Other",
 };
 
+const ACCESSIBILITY_LABELS = {
+  wheelchair_accessible: "Wheelchair accessible",
+  sensory_friendly: "Sensory-friendly option available",
+  childcare_provided: "Childcare provided",
+  asl_interpreter: "ASL interpreter available",
+  free_admission: "Free admission option",
+};
+
 export default function EventDetailsDialog({ open, onOpenChange, event }) {
   if (!event) return null;
 
@@ -215,16 +223,19 @@ export default function EventDetailsDialog({ open, onOpenChange, event }) {
 
           {/* Accessibility */}
           {event.accessibility_features?.length > 0 && (
-            <div>
-              <div className="flex items-center gap-2 mb-2">
-                <Accessibility className="h-4 w-4 text-slate-400" />
-                <h3 className="text-sm font-semibold text-slate-100">Accessibility</h3>
+            <div className="space-y-3">
+              <div className="flex items-center gap-2">
+                <Accessibility className="h-5 w-5 text-amber-500" />
+                <h3 className="text-sm font-semibold text-slate-100">Accessibility & Inclusion</h3>
               </div>
-              <div className="flex flex-wrap gap-2">
+              <div className="space-y-2 pl-7">
                 {event.accessibility_features.map((feature) => (
-                  <Badge key={feature} variant="outline" className="text-slate-300 border-slate-700">
-                    {feature}
-                  </Badge>
+                  <div key={feature} className="flex items-center gap-2">
+                    <span className="text-amber-500">✓</span>
+                    <span className="text-slate-300 text-sm">
+                      {ACCESSIBILITY_LABELS[feature] || feature}
+                    </span>
+                  </div>
                 ))}
               </div>
             </div>
@@ -256,24 +267,22 @@ export default function EventDetailsDialog({ open, onOpenChange, event }) {
           )}
 
           {/* Additional Settings */}
-          {(event.accepts_rsvps !== undefined || event.additional_notes) && (
-           <div className="space-y-3 p-4 bg-slate-800 rounded-lg">
-             {event.accepts_rsvps !== undefined && (
-               <div className="flex items-center gap-2">
-                 {event.accepts_rsvps && <span className="text-amber-500">✓</span>}
-                 <span className="text-slate-300 text-sm">
-                   {event.accepts_rsvps ? "Accepts RSVPs" : "Does not accept RSVPs"}
-                 </span>
-               </div>
-             )}
-             {event.additional_notes && (
-               <div>
-                 <span className="text-slate-400 text-sm block mb-1">Additional Info</span>
-                 <span className="text-slate-300 text-sm">{event.additional_notes}</span>
-               </div>
-             )}
-           </div>
-          )}
+          {event.accepts_rsvps || event.additional_notes ? (
+            <div className="space-y-4">
+              {event.accepts_rsvps && (
+                <div className="flex items-center gap-2 p-4 bg-slate-800 rounded-lg">
+                  <span className="text-amber-500">✓</span>
+                  <span className="text-slate-300 text-sm">Accept RSVPs for this event</span>
+                </div>
+              )}
+              {event.additional_notes && (
+                <div className="p-4 bg-slate-800 rounded-lg">
+                  <p className="text-slate-400 text-sm block mb-2">Additional Notes</p>
+                  <p className="text-slate-300 text-sm">{event.additional_notes}</p>
+                </div>
+              )}
+            </div>
+          ) : null}
 
           {/* RSVPs */}
           {event.rsvp_count > 0 && (
