@@ -1060,7 +1060,7 @@ export default function EventFormV2({
               type="button"
               variant="outline"
               onClick={() => onOpenChange(false)}
-              className="border-slate-600 text-slate-300 hover:bg-slate-800"
+              className="border-slate-600 text-slate-300 hover:bg-slate-800 hover:border-amber-500/50"
             >
               Cancel
             </Button>
