@@ -146,6 +146,11 @@ export default function EventFormV2({
   useEffect(() => {
     if (event) {
       const startDate = event.start_date ? new Date(event.start_date) : null;
+      // Determine age_preset based on age_info
+      let agePreset = "Custom";
+      if (event.age_info && AGE_PRESETS.includes(event.age_info)) {
+        agePreset = event.age_info;
+      }
       setFormData({
         title: event.title || "",
         description: event.description || "",
@@ -167,7 +172,7 @@ export default function EventFormV2({
         event_types: event.event_types || [],
         networks: event.networks || [],
         age_info: event.age_info || "",
-        age_preset: "Custom",
+        age_preset: agePreset,
         capacity: event.capacity || "",
         is_recurring: event.is_recurring || false,
         recurring_pattern: event.recurring_pattern || "weekly",
