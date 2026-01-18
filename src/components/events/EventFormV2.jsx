@@ -827,21 +827,21 @@ export default function EventFormV2({
                         placeholder="Tier name"
                         value={ticket.name}
                         onChange={(e) => updateTicketType(index, "name", e.target.value)}
-                        className="bg-slate-700 border-slate-600 text-slate-100"
+                        className="bg-slate-700 border-slate-600 text-slate-100 hover:border-amber-500/50 transition-colors"
                       />
                       <Input
                         type="number"
                         placeholder="Price"
                         value={ticket.price}
                         onChange={(e) => updateTicketType(index, "price", e.target.value)}
-                        className="bg-slate-700 border-slate-600 text-slate-100"
+                        className="bg-slate-700 border-slate-600 text-slate-100 hover:border-amber-500/50 transition-colors"
                       />
                       <Input
                         type="number"
                         placeholder="Limit (optional)"
                         value={ticket.quantity_limit || ""}
                         onChange={(e) => updateTicketType(index, "quantity_limit", e.target.value ? parseInt(e.target.value) : null)}
-                        className="bg-slate-700 border-slate-600 text-slate-100"
+                        className="bg-slate-700 border-slate-600 text-slate-100 hover:border-amber-500/50 transition-colors"
                       />
                     </div>
                     <Button
