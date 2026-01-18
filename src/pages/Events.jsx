@@ -18,6 +18,7 @@ import EventCard from "@/components/events/EventCard";
 import EventTable from "@/components/events/EventTable";
 import EventFormV2 from "@/components/events/EventFormV2";
 import DeleteEventDialog from "@/components/events/DeleteEventDialog";
+import EventDetailsDialog from "@/components/events/EventDetailsDialog";
 
 const EVENT_TYPE_LABELS = {
   markets_fairs: "Markets & Fairs",
@@ -36,6 +37,8 @@ export default function Events() {
   const [editingEvent, setEditingEvent] = useState(null);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [eventToDelete, setEventToDelete] = useState(null);
+  const [detailsDialogOpen, setDetailsDialogOpen] = useState(false);
+  const [viewingEvent, setViewingEvent] = useState(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [filterStatus, setFilterStatus] = useState("upcoming");
   const [filterType, setFilterType] = useState("all");
@@ -145,6 +148,11 @@ export default function Events() {
   const handleDelete = (event) => {
     setEventToDelete(event);
     setDeleteDialogOpen(true);
+  };
+
+  const handleViewDetails = (event) => {
+    setViewingEvent(event);
+    setDetailsDialogOpen(true);
   };
 
   const handleRetrySync = async (eventId) => {
@@ -339,6 +347,7 @@ export default function Events() {
               <EventCard
                 key={event.id}
                 event={event}
+                onClick={() => handleViewDetails(event)}
                 showRsvp
               />
             ))}
@@ -371,6 +380,13 @@ export default function Events() {
         event={eventToDelete}
         onConfirm={() => deleteMutation.mutate(eventToDelete?.id)}
         isDeleting={deleteMutation.isPending}
+      />
+
+      {/* Event Details Dialog */}
+      <EventDetailsDialog
+        open={detailsDialogOpen}
+        onOpenChange={setDetailsDialogOpen}
+        event={viewingEvent}
       />
     </div>
   );
