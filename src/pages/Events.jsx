@@ -236,85 +236,88 @@ export default function Events() {
         </div>
 
         {/* Filters Bar */}
-        <div className="bg-slate-900 border border-slate-800 rounded-xl p-4">
-          <div className="flex flex-col lg:flex-row gap-4">
-            {/* Search */}
-            <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
-              <Input
-                placeholder="Search events..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="bg-slate-800 border-slate-700 text-slate-100 pl-10 focus:border-amber-500"
-              />
-            </div>
+         <div className="bg-slate-900 border border-slate-800 rounded-xl p-4">
+           <div className="flex flex-col lg:flex-row gap-4">
+             {/* Search */}
+             <div className="relative flex-1">
+               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+               <Input
+                 placeholder="Search events..."
+                 value={searchTerm}
+                 onChange={(e) => setSearchTerm(e.target.value)}
+                 className="bg-slate-800 border-slate-700 text-slate-100 pl-10 focus:border-amber-500"
+               />
+             </div>
 
-            {/* Status Filter */}
-            <Select value={filterStatus} onValueChange={setFilterStatus}>
-              <SelectTrigger className="w-full lg:w-40 bg-slate-800 border-slate-700 text-slate-300">
-                <SelectValue placeholder="Status" />
-              </SelectTrigger>
-              <SelectContent className="bg-slate-900 border-slate-800">
-                <SelectItem value="all" className="text-slate-300 focus:bg-slate-800">All</SelectItem>
-                <SelectItem value="upcoming" className="text-slate-300 focus:bg-slate-800">Upcoming</SelectItem>
-                <SelectItem value="past" className="text-slate-300 focus:bg-slate-800">Past</SelectItem>
-              </SelectContent>
-            </Select>
+             {/* Desktop filters and controls */}
+             <div className="hidden lg:flex gap-4">
+               {/* Status Filter */}
+               <Select value={filterStatus} onValueChange={setFilterStatus}>
+                 <SelectTrigger className="w-40 bg-slate-800 border-slate-700 text-slate-300">
+                   <SelectValue placeholder="Status" />
+                 </SelectTrigger>
+                 <SelectContent className="bg-slate-900 border-slate-800">
+                   <SelectItem value="all" className="text-slate-300 focus:bg-slate-800">All</SelectItem>
+                   <SelectItem value="upcoming" className="text-slate-300 focus:bg-slate-800">Upcoming</SelectItem>
+                   <SelectItem value="past" className="text-slate-300 focus:bg-slate-800">Past</SelectItem>
+                 </SelectContent>
+               </Select>
 
-            {/* Type Filter */}
-            <Select value={filterType} onValueChange={setFilterType}>
-              <SelectTrigger className="w-full lg:w-48 bg-slate-800 border-slate-700 text-slate-300">
-                <SelectValue placeholder="Event Type" />
-              </SelectTrigger>
-              <SelectContent className="bg-slate-900 border-slate-800">
-                <SelectItem value="all" className="text-slate-300 focus:bg-slate-800">All Types</SelectItem>
-                {Object.entries(EVENT_TYPE_LABELS).map(([value, label]) => (
-                  <SelectItem key={value} value={value} className="text-slate-300 focus:bg-slate-800">
-                    {label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+               {/* Type Filter */}
+               <Select value={filterType} onValueChange={setFilterType}>
+                 <SelectTrigger className="w-48 bg-slate-800 border-slate-700 text-slate-300">
+                   <SelectValue placeholder="Event Type" />
+                 </SelectTrigger>
+                 <SelectContent className="bg-slate-900 border-slate-800">
+                   <SelectItem value="all" className="text-slate-300 focus:bg-slate-800">All Types</SelectItem>
+                   {Object.entries(EVENT_TYPE_LABELS).map(([value, label]) => (
+                     <SelectItem key={value} value={value} className="text-slate-300 focus:bg-slate-800">
+                       {label}
+                     </SelectItem>
+                   ))}
+                 </SelectContent>
+               </Select>
 
-            {/* Sort */}
-            <Select value={sortBy} onValueChange={setSortBy}>
-              <SelectTrigger className="w-full lg:w-40 bg-slate-800 border-slate-700 text-slate-300">
-                <SlidersHorizontal className="h-4 w-4 mr-2" />
-                <SelectValue placeholder="Sort" />
-              </SelectTrigger>
-              <SelectContent className="bg-slate-900 border-slate-800">
-                <SelectItem value="date" className="text-slate-300 focus:bg-slate-800">Date (Earliest)</SelectItem>
-                <SelectItem value="date-desc" className="text-slate-300 focus:bg-slate-800">Date (Latest)</SelectItem>
-                <SelectItem value="title" className="text-slate-300 focus:bg-slate-800">Title (A-Z)</SelectItem>
-                <SelectItem value="rsvp" className="text-slate-300 focus:bg-slate-800">Most RSVPs</SelectItem>
-              </SelectContent>
-            </Select>
+               {/* Sort */}
+               <Select value={sortBy} onValueChange={setSortBy}>
+                 <SelectTrigger className="w-40 bg-slate-800 border-slate-700 text-slate-300">
+                   <SlidersHorizontal className="h-4 w-4 mr-2" />
+                   <SelectValue placeholder="Sort" />
+                 </SelectTrigger>
+                 <SelectContent className="bg-slate-900 border-slate-800">
+                   <SelectItem value="date" className="text-slate-300 focus:bg-slate-800">Date (Earliest)</SelectItem>
+                   <SelectItem value="date-desc" className="text-slate-300 focus:bg-slate-800">Date (Latest)</SelectItem>
+                   <SelectItem value="title" className="text-slate-300 focus:bg-slate-800">Title (A-Z)</SelectItem>
+                   <SelectItem value="rsvp" className="text-slate-300 focus:bg-slate-800">Most RSVPs</SelectItem>
+                 </SelectContent>
+               </Select>
 
-            {/* View Mode Toggle (Hidden on mobile) */}
-            <div className="hidden lg:flex border border-slate-700 rounded-lg overflow-hidden">
-              <button
-                onClick={() => setViewMode("grid")}
-                className={`p-2.5 transition-colors ${
-                  viewMode === "grid"
-                    ? "bg-amber-500 text-black"
-                    : "bg-slate-800 text-slate-400 hover:text-slate-200"
-                }`}
-              >
-                <Grid className="h-5 w-5" />
-              </button>
-              <button
-                onClick={() => setViewMode("table")}
-                className={`p-2.5 transition-colors ${
-                  viewMode === "table"
-                    ? "bg-amber-500 text-black"
-                    : "bg-slate-800 text-slate-400 hover:text-slate-200"
-                }`}
-              >
-                <List className="h-5 w-5" />
-              </button>
-            </div>
-          </div>
-        </div>
+               {/* View Mode Toggle */}
+               <div className="flex border border-slate-700 rounded-lg overflow-hidden">
+                 <button
+                   onClick={() => setViewMode("grid")}
+                   className={`p-2.5 transition-colors ${
+                     viewMode === "grid"
+                       ? "bg-amber-500 text-black"
+                       : "bg-slate-800 text-slate-400 hover:text-slate-200"
+                   }`}
+                 >
+                   <Grid className="h-5 w-5" />
+                 </button>
+                 <button
+                   onClick={() => setViewMode("table")}
+                   className={`p-2.5 transition-colors ${
+                     viewMode === "table"
+                       ? "bg-amber-500 text-black"
+                       : "bg-slate-800 text-slate-400 hover:text-slate-200"
+                   }`}
+                 >
+                   <List className="h-5 w-5" />
+                 </button>
+               </div>
+             </div>
+           </div>
+         </div>
 
         {/* Events Display */}
         {filteredEvents.length === 0 ? (
