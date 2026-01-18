@@ -339,7 +339,6 @@ export default function Events() {
               <EventCard
                 key={event.id}
                 event={event}
-                onClick={() => handleEdit(event)}
                 showRsvp
               />
             ))}
