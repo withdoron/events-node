@@ -184,6 +184,20 @@ export default function EventDetailsDialog({ open, onOpenChange, event }) {
             </div>
           )}
 
+          {/* Networks/Communities */}
+          {event.networks?.length > 0 && (
+            <div>
+              <h3 className="text-sm font-semibold text-slate-100 mb-2">Communities</h3>
+              <div className="flex flex-wrap gap-2">
+                {event.networks.map((network) => (
+                  <Badge key={network} variant="outline" className="text-slate-300 border-slate-700">
+                    {network}
+                  </Badge>
+                ))}
+              </div>
+            </div>
+          )}
+
           {/* Recurring Info */}
           {event.is_recurring && (
             <div className="flex items-start gap-3 p-4 bg-slate-800 rounded-lg">
@@ -217,23 +231,30 @@ export default function EventDetailsDialog({ open, onOpenChange, event }) {
           )}
 
           {/* Additional Info */}
-          {(event.age_info || event.capacity || event.additional_notes) && (
-            <div className="space-y-2 p-4 bg-slate-800 rounded-lg">
+          {(event.age_info || event.capacity || event.additional_notes || event.punch_pass_eligible) && (
+            <div className="space-y-3 p-4 bg-slate-800 rounded-lg">
               {event.age_info && (
                 <div>
-                  <span className="text-slate-400 text-sm">Age: </span>
+                  <span className="text-slate-400 text-sm block mb-1">Age & Audience</span>
                   <span className="text-slate-300 text-sm">{event.age_info}</span>
                 </div>
               )}
               {event.capacity && (
                 <div>
-                  <span className="text-slate-400 text-sm">Capacity: </span>
+                  <span className="text-slate-400 text-sm block mb-1">Capacity</span>
                   <span className="text-slate-300 text-sm">{event.capacity} people</span>
+                </div>
+              )}
+              {event.punch_pass_eligible && (
+                <div className="flex items-center gap-2 pt-2 border-t border-slate-700">
+                  <Badge className="bg-amber-500/20 text-amber-300 border-amber-500/30">
+                    Punch Pass Eligible
+                  </Badge>
                 </div>
               )}
               {event.additional_notes && (
                 <div>
-                  <span className="text-slate-400 text-sm">Notes: </span>
+                  <span className="text-slate-400 text-sm block mb-1">Additional Info</span>
                   <span className="text-slate-300 text-sm">{event.additional_notes}</span>
                 </div>
               )}
