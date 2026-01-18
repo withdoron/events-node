@@ -670,7 +670,7 @@ export default function EventFormV2({
                       value={formData.virtual_platform}
                       onValueChange={(value) => setFormData({ ...formData, virtual_platform: value })}
                     >
-                      <SelectTrigger className="bg-slate-800 border-slate-700 text-slate-100">
+                      <SelectTrigger className="bg-slate-800 border-slate-700 text-slate-100 hover:border-amber-500/50 transition-colors">
                         <SelectValue placeholder="Select platform" />
                       </SelectTrigger>
                       <SelectContent className="bg-slate-800 border-slate-700">
