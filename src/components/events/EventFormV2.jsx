@@ -909,7 +909,7 @@ export default function EventFormV2({
           </div>
 
           {/* Section 5: Recurring Events */}
-          <div className="space-y-6 p-6 bg-slate-800/30 rounded-xl">
+          <div className="space-y-6 p-6 bg-slate-800/50 border border-slate-700 rounded-xl">
             <div className="flex items-center gap-3">
               <Checkbox
                 id="recurring"
