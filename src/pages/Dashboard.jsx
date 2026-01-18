@@ -47,6 +47,12 @@ export default function Dashboard() {
   // Create event mutation
   const createMutation = useMutation({
     mutationFn: async ({ eventData }) => {
+      // If recurring, generate multiple event instances
+      if (eventData.is_recurring && eventData.recurring_days?.length > 0) {
+        return generateRecurringEvents(eventData);
+      }
+      
+      // Single event creation
       const newEvent = await base44.entities.Event.create({
         ...eventData,
         sync_status: eventData.status === "published" ? "pending" : "not_synced",
@@ -66,11 +72,16 @@ export default function Dashboard() {
       
       return newEvent;
     },
-    onSuccess: (newEvent) => {
+    onSuccess: (newEvent, variables) => {
       queryClient.invalidateQueries({ queryKey: ["events"] });
       setFormOpen(false);
       setEditingEvent(null);
-      toast.success(newEvent.status === "draft" ? "Draft saved!" : "Event published & syncing!");
+      const isRecurring = variables.eventData.is_recurring;
+      toast.success(
+        isRecurring 
+          ? "Recurring events created!" 
+          : newEvent.status === "draft" ? "Draft saved!" : "Event published & syncing!"
+      );
     },
     onError: () => {
       toast.error("Failed to create event");
