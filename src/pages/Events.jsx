@@ -346,8 +346,8 @@ export default function Events() {
           </div>
         ) : (
           <>
-            {/* Grid view for all screens, cards on mobile */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:hidden">
+            {/* Mobile/Tablet: Always show cards */}
+            <div className="lg:hidden grid grid-cols-1 md:grid-cols-2 gap-6">
               {filteredEvents.map((event) => (
                 <EventCard
                   key={event.id}
@@ -358,7 +358,7 @@ export default function Events() {
               ))}
             </div>
 
-            {/* Table view only on desktop */}
+            {/* Desktop: Show cards or table based on viewMode */}
             <div className="hidden lg:block">
               {viewMode === "grid" ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
