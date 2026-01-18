@@ -32,7 +32,17 @@ export default function Settings() {
     facebook_url: "",
   });
 
+  const [hubSettings, setHubSettings] = useState({
+    api_key: "",
+    spoke_id: "",
+    webhook_secret: "",
+  });
+
   const [uploading, setUploading] = useState(false);
+  const [showSecrets, setShowSecrets] = useState({
+    api_key: false,
+    webhook_secret: false,
+  });
 
   useEffect(() => {
     if (organization) {
