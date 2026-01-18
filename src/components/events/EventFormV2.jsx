@@ -660,7 +660,7 @@ export default function EventFormV2({
                       value={formData.virtual_url}
                       onChange={(e) => setFormData({ ...formData, virtual_url: e.target.value })}
                       placeholder="https://zoom.us/j/..."
-                      className="bg-slate-800 border-slate-700 text-slate-100 focus:border-amber-500"
+                      className="bg-slate-800 border-slate-700 text-slate-100 focus:border-amber-500 hover:border-amber-500/50 transition-colors"
                     />
                     {errors.virtual_url && <p className="text-red-400 text-sm">{errors.virtual_url}</p>}
                   </div>
