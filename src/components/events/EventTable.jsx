@@ -1,0 +1,157 @@
+import { format } from "date-fns";
+import { Edit, Trash2, ExternalLink, MoreHorizontal, Eye } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import SyncStatusBadge from "@/components/ui/SyncStatusBadge";
+import { cn } from "@/lib/utils";
+
+export default function EventTable({
+  events,
+  onEdit,
+  onDelete,
+  onRetrySync,
+  retryingIds = [],
+}) {
+  if (events.length === 0) {
+    return (
+      <div className="bg-slate-900 border border-slate-800 rounded-xl p-12 text-center">
+        <p className="text-slate-400 text-lg">No events found</p>
+        <p className="text-slate-500 text-sm mt-2">Create your first event to get started</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+      <Table>
+        <TableHeader>
+          <TableRow className="border-slate-800 hover:bg-transparent">
+            <TableHead className="text-slate-400 font-medium">Event</TableHead>
+            <TableHead className="text-slate-400 font-medium">Date & Time</TableHead>
+            <TableHead className="text-slate-400 font-medium">Location</TableHead>
+            <TableHead className="text-slate-400 font-medium">RSVPs</TableHead>
+            <TableHead className="text-slate-400 font-medium">Sync Status</TableHead>
+            <TableHead className="text-slate-400 font-medium text-right">Actions</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {events.map((event) => {
+            const eventDate = new Date(event.start_date);
+            const isPast = eventDate < new Date();
+
+            return (
+              <TableRow
+                key={event.id}
+                className={cn(
+                  "border-slate-800 hover:bg-slate-800/50 transition-colors",
+                  isPast && "opacity-60"
+                )}
+              >
+                <TableCell>
+                  <div className="flex items-center gap-3">
+                    {event.images?.[0] ? (
+                      <img
+                        src={event.images[0]}
+                        alt=""
+                        className="h-10 w-10 rounded-lg object-cover"
+                      />
+                    ) : (
+                      <div className="h-10 w-10 rounded-lg bg-slate-800 flex items-center justify-center">
+                        <span className="text-slate-500 text-xs">📅</span>
+                      </div>
+                    )}
+                    <div>
+                      <p className="text-slate-100 font-medium line-clamp-1">
+                        {event.title}
+                      </p>
+                      <p className="text-slate-500 text-xs">
+                        {event.is_free ? "Free" : `$${event.price}`}
+                      </p>
+                    </div>
+                  </div>
+                </TableCell>
+                <TableCell className="text-slate-300">
+                  {format(eventDate, "MMM d, yyyy")}
+                  <br />
+                  <span className="text-slate-500 text-sm">
+                    {format(eventDate, "h:mm a")}
+                  </span>
+                </TableCell>
+                <TableCell className="text-slate-300 max-w-[200px]">
+                  <span className="line-clamp-1">{event.location}</span>
+                </TableCell>
+                <TableCell>
+                  <span className="text-slate-300 font-medium">
+                    {event.rsvp_count || 0}
+                  </span>
+                </TableCell>
+                <TableCell>
+                  <SyncStatusBadge
+                    status={event.sync_status}
+                    error={event.sync_error}
+                    onRetry={() => onRetrySync(event.id)}
+                    isRetrying={retryingIds.includes(event.id)}
+                  />
+                </TableCell>
+                <TableCell className="text-right">
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="h-8 w-8 p-0 text-slate-400 hover:text-slate-100 hover:bg-slate-800"
+                      >
+                        <MoreHorizontal className="h-4 w-4" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent
+                      align="end"
+                      className="bg-slate-900 border-slate-800"
+                    >
+                      <DropdownMenuItem
+                        onClick={() => onEdit(event)}
+                        className="text-slate-300 focus:bg-slate-800 focus:text-slate-100 cursor-pointer"
+                      >
+                        <Edit className="h-4 w-4 mr-2" />
+                        Edit
+                      </DropdownMenuItem>
+                      {event.local_lane_url && (
+                        <DropdownMenuItem
+                          onClick={() => window.open(event.local_lane_url, "_blank")}
+                          className="text-slate-300 focus:bg-slate-800 focus:text-slate-100 cursor-pointer"
+                        >
+                          <ExternalLink className="h-4 w-4 mr-2" />
+                          View on Local Lane
+                        </DropdownMenuItem>
+                      )}
+                      <DropdownMenuItem
+                        onClick={() => onDelete(event)}
+                        className="text-red-400 focus:bg-red-500/20 focus:text-red-400 cursor-pointer"
+                      >
+                        <Trash2 className="h-4 w-4 mr-2" />
+                        Delete
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </TableCell>
+              </TableRow>
+            );
+          })}
+        </TableBody>
+      </Table>
+    </div>
+  );
+}
