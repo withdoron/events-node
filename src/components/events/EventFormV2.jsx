@@ -1011,13 +1011,14 @@ export default function EventFormV2({
 
             <div className="space-y-3">
               {ACCESSIBILITY_OPTIONS.map((option) => (
-                <div key={option.value} className="flex items-center gap-3">
+                <div key={option.value} className="flex items-center gap-3 p-3 rounded-lg border border-slate-700 hover:border-amber-500/50 transition-colors cursor-pointer">
                   <Checkbox
                     id={option.value}
                     checked={formData.accessibility_features.includes(option.value)}
                     onCheckedChange={() => toggleAccessibility(option.value)}
+                    className={formData.accessibility_features.includes(option.value) ? "[&>span]:bg-green-500 [&>span]:border-green-500" : ""}
                   />
-                  <Label htmlFor={option.value} className="text-slate-300 cursor-pointer">
+                  <Label htmlFor={option.value} className="text-slate-300 cursor-pointer flex-1">
                     {option.label}
                   </Label>
                 </div>
@@ -1029,13 +1030,14 @@ export default function EventFormV2({
           <div className="space-y-6 p-6 bg-slate-800/50 border border-slate-700 rounded-xl">
             <h3 className="text-lg font-bold text-slate-100">Additional Settings</h3>
 
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 p-3 rounded-lg border border-slate-700 hover:border-amber-500/50 transition-colors cursor-pointer">
               <Checkbox
                 id="rsvps"
                 checked={formData.accepts_rsvps}
                 onCheckedChange={(checked) => setFormData({ ...formData, accepts_rsvps: checked })}
+                className={formData.accepts_rsvps ? "[&>span]:bg-green-500 [&>span]:border-green-500" : ""}
               />
-              <Label htmlFor="rsvps" className="text-slate-300 cursor-pointer">
+              <Label htmlFor="rsvps" className="text-slate-300 cursor-pointer flex-1">
                 Accept RSVPs for this event
               </Label>
             </div>
