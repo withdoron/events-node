@@ -126,6 +126,8 @@ export default function Dashboard() {
     },
     onError: (error) => {
       console.error('Delete error:', error);
+      setDeleteDialogOpen(false);
+      setEventToDelete(null);
       toast.error("Failed to delete event: " + (error.response?.data?.error || error.message));
     },
   });
