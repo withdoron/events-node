@@ -150,6 +150,8 @@ export default function EventFormV2({
       let agePreset = "Custom";
       if (event.age_info && AGE_PRESETS.includes(event.age_info)) {
         agePreset = event.age_info;
+      } else if (event.age_info) {
+        setCustomAge(event.age_info);
       }
       setFormData({
         title: event.title || "",
