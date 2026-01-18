@@ -266,6 +266,12 @@ export default function EventDetailsDialog({ open, onOpenChange, event }) {
            </div>
           )}
 
+          {/* DEBUG: Show what data exists */}
+          <div className="p-3 bg-red-500/20 border border-red-500/50 rounded text-xs text-red-300">
+            <p>DEBUG - Accessibility: {event.accessibility_features?.length || 0} features</p>
+            <p>DEBUG - Additional Notes: {event.additional_notes ? "exists" : "empty/missing"}</p>
+          </div>
+
           {/* Additional Settings */}
           {event.accepts_rsvps || event.additional_notes ? (
             <div className="space-y-4">
