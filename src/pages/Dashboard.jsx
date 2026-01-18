@@ -111,11 +111,19 @@ export default function Dashboard() {
   // Create event mutation
   const createMutation = useMutation({
     mutationFn: async ({ eventData }) => {
+      console.log('Creating event with data:', {
+        is_recurring: eventData.is_recurring,
+        recurring_days: eventData.recurring_days,
+        recurring_end_date: eventData.recurring_end_date
+      });
+      
       // If recurring, generate multiple event instances
       if (eventData.is_recurring && eventData.recurring_days?.length > 0) {
+        console.log('Generating recurring events...');
         return generateRecurringEvents(eventData);
       }
       
+      console.log('Creating single event...');
       // Single event creation
       const newEvent = await base44.entities.Event.create({
         ...eventData,
