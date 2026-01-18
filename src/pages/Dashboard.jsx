@@ -1,0 +1,339 @@
+import { useState, useEffect } from "react";
+import { base44 } from "@/api/base44Client";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { Plus, Calendar, Users, TrendingUp, AlertCircle, RefreshCw, Search, Filter } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { toast } from "sonner";
+import { format, startOfMonth, endOfMonth, isAfter, isBefore } from "date-fns";
+
+import StatsCard from "@/components/ui/StatsCard";
+import MiniCalendar from "@/components/events/MiniCalendar";
+import EventTable from "@/components/events/EventTable";
+import EventForm from "@/components/events/EventForm";
+import DeleteEventDialog from "@/components/events/DeleteEventDialog";
+
+export default function Dashboard() {
+  const [formOpen, setFormOpen] = useState(false);
+  const [editingEvent, setEditingEvent] = useState(null);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [eventToDelete, setEventToDelete] = useState(null);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [filterStatus, setFilterStatus] = useState("all");
+  const [retryingIds, setRetryingIds] = useState([]);
+
+  const queryClient = useQueryClient();
+
+  // Fetch organization
+  const { data: organizations = [] } = useQuery({
+    queryKey: ["organizations"],
+    queryFn: () => base44.entities.Organization.list(),
+  });
+  const organization = organizations[0];
+
+  // Fetch events
+  const { data: events = [], isLoading: eventsLoading } = useQuery({
+    queryKey: ["events"],
+    queryFn: () => base44.entities.Event.list("-start_date"),
+  });
+
+  // Create event mutation
+  const createMutation = useMutation({
+    mutationFn: (data) => base44.entities.Event.create({
+      ...data,
+      sync_status: "pending",
+    }),
+    onSuccess: (newEvent) => {
+      queryClient.invalidateQueries({ queryKey: ["events"] });
+      setFormOpen(false);
+      setEditingEvent(null);
+      toast.success("Event created successfully!");
+      // Simulate sync (in real app, this would trigger backend function)
+      setTimeout(() => {
+        base44.entities.Event.update(newEvent.id, {
+          sync_status: "synced",
+          last_synced_at: new Date().toISOString(),
+          local_lane_url: "https://locallane.com/events/" + newEvent.id,
+        });
+        queryClient.invalidateQueries({ queryKey: ["events"] });
+      }, 2000);
+    },
+    onError: () => {
+      toast.error("Failed to create event");
+    },
+  });
+
+  // Update event mutation
+  const updateMutation = useMutation({
+    mutationFn: ({ id, data }) => base44.entities.Event.update(id, {
+      ...data,
+      sync_status: "pending",
+    }),
+    onSuccess: (_, { id }) => {
+      queryClient.invalidateQueries({ queryKey: ["events"] });
+      setFormOpen(false);
+      setEditingEvent(null);
+      toast.success("Event updated successfully!");
+      // Simulate sync
+      setTimeout(() => {
+        base44.entities.Event.update(id, {
+          sync_status: "synced",
+          last_synced_at: new Date().toISOString(),
+        });
+        queryClient.invalidateQueries({ queryKey: ["events"] });
+      }, 2000);
+    },
+    onError: () => {
+      toast.error("Failed to update event");
+    },
+  });
+
+  // Delete event mutation
+  const deleteMutation = useMutation({
+    mutationFn: (id) => base44.entities.Event.delete(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["events"] });
+      setDeleteDialogOpen(false);
+      setEventToDelete(null);
+      toast.success("Event deleted successfully!");
+    },
+    onError: () => {
+      toast.error("Failed to delete event");
+    },
+  });
+
+  // Handle form submit
+  const handleFormSubmit = (data) => {
+    if (editingEvent) {
+      updateMutation.mutate({ id: editingEvent.id, data });
+    } else {
+      createMutation.mutate(data);
+    }
+  };
+
+  // Handle edit
+  const handleEdit = (event) => {
+    setEditingEvent(event);
+    setFormOpen(true);
+  };
+
+  // Handle delete
+  const handleDelete = (event) => {
+    setEventToDelete(event);
+    setDeleteDialogOpen(true);
+  };
+
+  // Handle retry sync
+  const handleRetrySync = async (eventId) => {
+    setRetryingIds((prev) => [...prev, eventId]);
+    try {
+      await base44.entities.Event.update(eventId, { sync_status: "pending" });
+      queryClient.invalidateQueries({ queryKey: ["events"] });
+      // Simulate sync
+      setTimeout(async () => {
+        await base44.entities.Event.update(eventId, {
+          sync_status: "synced",
+          last_synced_at: new Date().toISOString(),
+          sync_error: null,
+        });
+        queryClient.invalidateQueries({ queryKey: ["events"] });
+        toast.success("Event synced successfully!");
+        setRetryingIds((prev) => prev.filter((id) => id !== eventId));
+      }, 2000);
+    } catch (error) {
+      toast.error("Sync failed");
+      setRetryingIds((prev) => prev.filter((id) => id !== eventId));
+    }
+  };
+
+  // Calculate stats
+  const now = new Date();
+  const upcomingEvents = events.filter((e) => new Date(e.start_date) >= now);
+  const thisMonthEvents = events.filter((e) => {
+    const eventDate = new Date(e.start_date);
+    return eventDate >= startOfMonth(now) && eventDate <= endOfMonth(now);
+  });
+  const totalRsvps = events.reduce((sum, e) => sum + (e.rsvp_count || 0), 0);
+  const failedSyncs = events.filter((e) => e.sync_status === "failed").length;
+
+  // Filter events
+  const filteredEvents = events.filter((event) => {
+    const matchesSearch =
+      !searchTerm ||
+      event.title.toLowerCase().includes(searchTerm.toLowerCase());
+    
+    if (filterStatus === "upcoming") {
+      return matchesSearch && new Date(event.start_date) >= now;
+    } else if (filterStatus === "past") {
+      return matchesSearch && new Date(event.start_date) < now;
+    }
+    return matchesSearch;
+  });
+
+  return (
+    <div className="min-h-screen bg-slate-950 p-4 md:p-8">
+      <div className="max-w-7xl mx-auto space-y-8">
+        {/* Header */}
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div>
+            <h1 className="text-3xl font-bold text-slate-100">
+              Welcome back{organization?.name ? `, ${organization.name}` : ""}
+            </h1>
+            <p className="text-slate-400 mt-1">
+              {organization?.subscription_tier === "tier2"
+                ? "Tier 2 · Punch Pass Enabled"
+                : "Basic Plan"}
+            </p>
+          </div>
+          <Button
+            onClick={() => {
+              setEditingEvent(null);
+              setFormOpen(true);
+            }}
+            className="bg-amber-500 hover:bg-amber-400 text-black font-bold py-3 px-6"
+          >
+            <Plus className="h-5 w-5 mr-2" />
+            Create New Event
+          </Button>
+        </div>
+
+        {/* Failed Sync Alert */}
+        {failedSyncs > 0 && (
+          <div className="flex items-center gap-3 p-4 bg-red-500/10 border border-red-500/30 rounded-xl">
+            <AlertCircle className="h-5 w-5 text-red-400 flex-shrink-0" />
+            <div className="flex-1">
+              <p className="text-red-400 font-medium">
+                {failedSyncs} event{failedSyncs > 1 ? "s" : ""} failed to sync
+              </p>
+              <p className="text-slate-400 text-sm">
+                Check the sync status below and retry failed syncs
+              </p>
+            </div>
+          </div>
+        )}
+
+        {/* Stats Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <StatsCard
+            title="Total Events"
+            value={events.length}
+            icon={Calendar}
+          />
+          <StatsCard
+            title="Upcoming Events"
+            value={upcomingEvents.length}
+            icon={TrendingUp}
+          />
+          <StatsCard
+            title="Total RSVPs"
+            value={totalRsvps}
+            icon={Users}
+            trend={totalRsvps > 0 ? "From Local Lane" : undefined}
+          />
+          <StatsCard
+            title="This Month"
+            value={thisMonthEvents.length}
+            icon={Calendar}
+          />
+        </div>
+
+        {/* Main Content Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* Events Table */}
+          <div className="lg:col-span-2 space-y-4">
+            {/* Filters */}
+            <div className="flex flex-col sm:flex-row gap-3">
+              <div className="relative flex-1">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+                <Input
+                  placeholder="Search events..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="bg-slate-900 border-slate-800 text-slate-100 pl-10 focus:border-amber-500"
+                />
+              </div>
+              <Select value={filterStatus} onValueChange={setFilterStatus}>
+                <SelectTrigger className="w-full sm:w-40 bg-slate-900 border-slate-800 text-slate-300">
+                  <Filter className="h-4 w-4 mr-2" />
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent className="bg-slate-900 border-slate-800">
+                  <SelectItem value="all" className="text-slate-300 focus:bg-slate-800">All Events</SelectItem>
+                  <SelectItem value="upcoming" className="text-slate-300 focus:bg-slate-800">Upcoming</SelectItem>
+                  <SelectItem value="past" className="text-slate-300 focus:bg-slate-800">Past</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* Events Table */}
+            <EventTable
+              events={filteredEvents}
+              onEdit={handleEdit}
+              onDelete={handleDelete}
+              onRetrySync={handleRetrySync}
+              retryingIds={retryingIds}
+            />
+          </div>
+
+          {/* Calendar Sidebar */}
+          <div className="space-y-4">
+            <MiniCalendar events={events} />
+
+            {/* Sync Status Summary */}
+            <div className="bg-slate-900 border border-slate-800 rounded-xl p-5">
+              <h3 className="text-lg font-bold text-slate-100 mb-4">
+                Sync Status
+              </h3>
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-slate-400">Synced</span>
+                  <span className="text-green-400 font-medium">
+                    {events.filter((e) => e.sync_status === "synced").length}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-slate-400">Pending</span>
+                  <span className="text-amber-400 font-medium">
+                    {events.filter((e) => e.sync_status === "pending").length}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-slate-400">Failed</span>
+                  <span className="text-red-400 font-medium">
+                    {events.filter((e) => e.sync_status === "failed").length}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Event Form Dialog */}
+      <EventForm
+        open={formOpen}
+        onOpenChange={setFormOpen}
+        event={editingEvent}
+        onSubmit={handleFormSubmit}
+        isSubmitting={createMutation.isPending || updateMutation.isPending}
+        organizationTier={organization?.subscription_tier}
+      />
+
+      {/* Delete Confirmation Dialog */}
+      <DeleteEventDialog
+        open={deleteDialogOpen}
+        onOpenChange={setDeleteDialogOpen}
+        event={eventToDelete}
+        onConfirm={() => deleteMutation.mutate(eventToDelete?.id)}
+        isDeleting={deleteMutation.isPending}
+      />
+    </div>
+  );
+}
