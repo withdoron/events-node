@@ -65,7 +65,7 @@ Deno.serve(async (req) => {
 
     if (action === 'create' || !localLaneEventId) {
       // Create new event on Local Lane
-      response = await fetch('https://locallane.app/api/events', {
+      response = await fetch('https://preview--local-connect-c9b011d3.base44.app/functions/receiveEvent', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -75,7 +75,7 @@ Deno.serve(async (req) => {
       });
     } else if (action === 'update') {
       // Update existing event on Local Lane
-      response = await fetch(`https://locallane.app/api/events/${localLaneEventId}`, {
+      response = await fetch('https://preview--local-connect-c9b011d3.base44.app/functions/updateEvent', {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
