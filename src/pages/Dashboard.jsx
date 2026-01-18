@@ -113,18 +113,20 @@ export default function Dashboard() {
   // Delete event mutation
   const deleteMutation = useMutation({
     mutationFn: async (id) => {
-      await base44.functions.invoke('deleteEventFromLocalLane', {
+      const response = await base44.functions.invoke('deleteEventFromLocalLane', {
         eventId: id,
       });
+      return response.data;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["events"] });
       setDeleteDialogOpen(false);
       setEventToDelete(null);
-      toast.success("Event deleted from Local Lane!");
+      toast.success("Event deleted successfully!");
     },
-    onError: () => {
-      toast.error("Failed to delete event");
+    onError: (error) => {
+      console.error('Delete error:', error);
+      toast.error("Failed to delete event: " + (error.response?.data?.error || error.message));
     },
   });
 
