@@ -430,7 +430,7 @@ export default function EventFormV2({
                     <Button
                       variant="outline"
                       className={cn(
-                        "w-full justify-start text-left bg-slate-800 border-slate-700 hover:bg-slate-700",
+                        "w-full justify-start text-left bg-slate-800 border-slate-700 hover:bg-slate-700 hover:border-amber-500/50 transition-colors",
                         !formData.start_date && "text-slate-500"
                       )}
                     >
