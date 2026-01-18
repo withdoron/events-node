@@ -880,7 +880,7 @@ export default function EventFormV2({
                     value={formData.min_price}
                     onChange={(e) => setFormData({ ...formData, min_price: e.target.value })}
                     placeholder="5.00"
-                    className="bg-slate-800 border-slate-700 text-slate-100 pl-8 focus:border-amber-500"
+                    className="bg-slate-800 border-slate-700 text-slate-100 pl-8 focus:border-amber-500 hover:border-amber-500/50 transition-colors"
                   />
                 </div>
               </div>
