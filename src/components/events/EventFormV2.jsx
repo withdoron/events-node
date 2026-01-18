@@ -383,7 +383,7 @@ export default function EventFormV2({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="bg-slate-900 border-slate-800 max-w-4xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="bg-slate-900 border-slate-800 max-w-4xl max-h-[90vh] overflow-y-auto [&>button]:text-slate-400 [&>button]:hover:text-amber-500 [&>button]:hover:border-amber-500 [&>button]:transition-colors">
         <DialogHeader className="border-b border-slate-800 pb-4">
             <DialogTitle className="text-2xl font-bold text-slate-100 flex items-center justify-between">
               <span>{event ? "Edit Event" : "Create New Event"}</span>
