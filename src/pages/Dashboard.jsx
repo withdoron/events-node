@@ -31,6 +31,56 @@ export default function Dashboard() {
 
   const queryClient = useQueryClient();
 
+  // Generate recurring event instances
+  const generateRecurringEvents = async (eventData) => {
+    const events = [];
+    const startDate = new Date(eventData.start_date);
+    const endDate = eventData.recurring_end_date ? new Date(eventData.recurring_end_date) : addWeeks(startDate, 12);
+    const dayMap = { Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6, Sun: 0 };
+    const seriesId = crypto.randomUUID();
+
+    // Get numeric days from selected days
+    const selectedDays = eventData.recurring_days.map(d => dayMap[d]);
+
+    let currentDate = new Date(startDate);
+    currentDate.setDate(currentDate.getDate() - currentDate.getDay()); // Start from Sunday of the week
+
+    while (currentDate <= endDate) {
+      for (const dayNum of selectedDays) {
+        const eventDate = addDays(currentDate, dayNum);
+        
+        if (eventDate >= startDate && eventDate <= endDate) {
+          // Create event instance
+          const instance = await base44.entities.Event.create({
+            ...eventData,
+            start_date: eventDate.toISOString(),
+            end_date: eventData.is_all_day ? null : new Date(eventDate.getTime() + eventData.duration_minutes * 60000).toISOString(),
+            recurring_series_id: seriesId,
+            sync_status: eventData.status === "published" ? "pending" : "not_synced",
+          });
+          
+          events.push(instance);
+
+          // Sync if published
+          if (eventData.status === "published") {
+            try {
+              await base44.functions.invoke('syncEventToLocalLane', {
+                eventId: instance.id,
+                action: 'create',
+              });
+            } catch (error) {
+              console.error('Sync failed for instance:', error);
+            }
+          }
+        }
+      }
+      
+      currentDate = addWeeks(currentDate, eventData.recurring_pattern === "biweekly" ? 2 : 1);
+    }
+
+    return events[0]; // Return first event for success callback
+  };
+
   // Fetch organization
   const { data: organizations = [] } = useQuery({
     queryKey: ["organizations"],
