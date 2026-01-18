@@ -384,16 +384,16 @@ export default function EventFormV2({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="bg-slate-900 border-slate-800 max-w-4xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle className="text-2xl font-bold text-slate-100 flex items-center justify-between">
-            <span>{event ? "Edit Event" : "Create New Event"}</span>
-            {lastSaved && (
-              <span className="text-xs text-slate-500 font-normal">
-                Last saved: {format(lastSaved, "h:mm a")}
-              </span>
-            )}
-          </DialogTitle>
-        </DialogHeader>
+        <DialogHeader className="border-b border-slate-800 pb-4">
+            <DialogTitle className="text-2xl font-bold text-slate-100 flex items-center justify-between">
+              <span>{event ? "Edit Event" : "Create New Event"}</span>
+              {lastSaved && (
+                <span className="text-xs text-slate-500 font-normal">
+                  Last saved: {format(lastSaved, "h:mm a")}
+                </span>
+              )}
+            </DialogTitle>
+          </DialogHeader>
 
         <div className="space-y-8 py-4">
           {/* Section 1: Basic Event Info */}
