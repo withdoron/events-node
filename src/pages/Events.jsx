@@ -290,8 +290,8 @@ export default function Events() {
               </SelectContent>
             </Select>
 
-            {/* View Mode Toggle */}
-            <div className="flex border border-slate-700 rounded-lg overflow-hidden">
+            {/* View Mode Toggle (Hidden on mobile) */}
+            <div className="hidden lg:flex border border-slate-700 rounded-lg overflow-hidden">
               <button
                 onClick={() => setViewMode("grid")}
                 className={`p-2.5 transition-colors ${
@@ -344,25 +344,44 @@ export default function Events() {
               )}
             </div>
           </div>
-        ) : viewMode === "grid" ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredEvents.map((event) => (
-              <EventCard
-                key={event.id}
-                event={event}
-                onClick={() => handleViewDetails(event)}
-                showRsvp
-              />
-            ))}
-          </div>
         ) : (
-          <EventTable
-            events={filteredEvents}
-            onEdit={handleEdit}
-            onDelete={handleDelete}
-            onRetrySync={handleRetrySync}
-            retryingIds={retryingIds}
-          />
+          <>
+            {/* Grid view for all screens, cards on mobile */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:hidden">
+              {filteredEvents.map((event) => (
+                <EventCard
+                  key={event.id}
+                  event={event}
+                  onClick={() => handleViewDetails(event)}
+                  showRsvp
+                />
+              ))}
+            </div>
+
+            {/* Table view only on desktop */}
+            <div className="hidden lg:block">
+              {viewMode === "grid" ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {filteredEvents.map((event) => (
+                    <EventCard
+                      key={event.id}
+                      event={event}
+                      onClick={() => handleViewDetails(event)}
+                      showRsvp
+                    />
+                  ))}
+                </div>
+              ) : (
+                <EventTable
+                  events={filteredEvents}
+                  onEdit={handleEdit}
+                  onDelete={handleDelete}
+                  onRetrySync={handleRetrySync}
+                  retryingIds={retryingIds}
+                />
+              )}
+            </div>
+          </>
         )}
       </div>
 
