@@ -12,7 +12,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { toast } from "sonner";
-import { format, startOfMonth, endOfMonth, isAfter, isBefore } from "date-fns";
+import { format, startOfMonth, endOfMonth, isAfter, isBefore, addWeeks, addDays } from "date-fns";
 
 import StatsCard from "@/components/ui/StatsCard";
 import MiniCalendar from "@/components/events/MiniCalendar";
