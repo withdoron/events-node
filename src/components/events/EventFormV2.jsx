@@ -1048,7 +1048,7 @@ export default function EventFormV2({
                 placeholder="Parking details, what to bring, etc."
                 rows={3}
                 maxLength={500}
-                className="bg-slate-800 border-slate-700 text-slate-100 placeholder:text-slate-500 focus:border-amber-500 resize-none"
+                className="bg-slate-800 border-slate-700 text-slate-100 placeholder:text-slate-500 focus:border-amber-500 hover:border-amber-500/50 transition-colors resize-none"
               />
               <p className="text-xs text-slate-500">{formData.additional_notes.length} / 500 characters</p>
             </div>
