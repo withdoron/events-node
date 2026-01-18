@@ -122,6 +122,7 @@ export default function EventFormV2({
   });
 
   const [errors, setErrors] = useState({});
+  const [showCustomDuration, setShowCustomDuration] = useState(false);
   const [customDuration, setCustomDuration] = useState("");
   const [customAge, setCustomAge] = useState("");
   const [lastSaved, setLastSaved] = useState(null);
@@ -465,11 +466,16 @@ export default function EventFormV2({
                       onClick={() => {
                         if (preset.minutes) {
                           setFormData({ ...formData, duration_minutes: preset.minutes });
+                          setShowCustomDuration(false);
+                        } else {
+                          setShowCustomDuration(true);
                         }
                       }}
                       className={cn(
                         "px-4 py-2 rounded-lg text-sm font-medium transition-all",
-                        formData.duration_minutes === preset.minutes
+                        preset.minutes === null && showCustomDuration
+                          ? "bg-amber-500 text-black"
+                          : formData.duration_minutes === preset.minutes
                           ? "bg-amber-500 text-black"
                           : "bg-slate-800 text-slate-300 border border-slate-700 hover:border-amber-500"
                       )}
@@ -478,7 +484,25 @@ export default function EventFormV2({
                     </button>
                   ))}
                 </div>
-                {formData.duration_minutes && (
+                {showCustomDuration && (
+                  <div className="flex gap-2 items-center">
+                    <Input
+                      type="number"
+                      min="1"
+                      placeholder="Minutes"
+                      value={customDuration}
+                      onChange={(e) => {
+                        setCustomDuration(e.target.value);
+                        if (e.target.value) {
+                          setFormData({ ...formData, duration_minutes: parseInt(e.target.value) });
+                        }
+                      }}
+                      className="w-32 bg-slate-800 border-slate-700 text-slate-100 focus:border-amber-500"
+                    />
+                    <span className="text-slate-400 text-sm">minutes</span>
+                  </div>
+                )}
+                {formData.duration_minutes && formData.start_time && (
                   <p className="text-sm text-slate-400">
                     Event runs {formData.start_time} – {getEndTime()} ({formData.duration_minutes} minutes)
                   </p>
