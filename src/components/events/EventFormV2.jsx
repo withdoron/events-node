@@ -529,6 +529,98 @@ export default function EventFormV2({
                     Event runs {formData.start_time} – {getEndTime()} ({formData.duration_minutes} minutes)
                   </p>
                 )}
+
+                {/* This event repeats - moved here */}
+                <div className="flex items-center gap-3 pt-2">
+                  <Checkbox
+                    id="recurring"
+                    checked={formData.is_recurring}
+                    onCheckedChange={(checked) => setFormData({ ...formData, is_recurring: checked })}
+                  />
+                  <Label htmlFor="recurring" className="text-slate-200 font-bold cursor-pointer">
+                    This event repeats
+                  </Label>
+                </div>
+
+                {formData.is_recurring && (
+                  <div className="space-y-4 pl-7">
+                    <div className="space-y-2">
+                      <Label className="text-slate-200">Pattern</Label>
+                      <Select
+                        value={formData.recurring_pattern}
+                        onValueChange={(value) => setFormData({ ...formData, recurring_pattern: value })}
+                      >
+                        <SelectTrigger className="bg-slate-800 border-slate-700 text-slate-100 hover:border-amber-500/50 transition-colors">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent className="bg-slate-800 border-slate-700">
+                          <SelectItem value="weekly">Weekly</SelectItem>
+                          <SelectItem value="biweekly">Bi-weekly</SelectItem>
+                          <SelectItem value="monthly">Monthly</SelectItem>
+                          <SelectItem value="custom">Custom</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    {formData.recurring_pattern === "weekly" && (
+                      <div className="space-y-2">
+                        <Label className="text-slate-200">Repeats on</Label>
+                        <div className="flex flex-wrap gap-2">
+                          {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((day) => (
+                            <button
+                              key={day}
+                              type="button"
+                              onClick={() => {
+                                const days = formData.recurring_days.includes(day)
+                                  ? formData.recurring_days.filter(d => d !== day)
+                                  : [...formData.recurring_days, day];
+                                setFormData({ ...formData, recurring_days: days });
+                              }}
+                              className={cn(
+                                "px-3 py-1 rounded text-sm transition-all",
+                                formData.recurring_days.includes(day)
+                                  ? "bg-amber-500 text-black"
+                                  : "bg-slate-800 text-slate-300 border border-slate-700 hover:border-amber-500/50"
+                              )}
+                            >
+                              {day}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="space-y-2">
+                      <Label className="text-slate-200">Ends on (Optional)</Label>
+                      <Popover>
+                        <PopoverTrigger asChild>
+                          <Button
+                            variant="outline"
+                            className="w-full justify-start text-left bg-slate-800 border-slate-700 hover:bg-slate-700 hover:border-amber-500/50 transition-colors"
+                          >
+                            <CalendarIcon className="mr-2 h-4 w-4" />
+                            {formData.recurring_end_date ? format(formData.recurring_end_date, "PPP") : "Select end date"}
+                          </Button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0 bg-slate-900 border-slate-700">
+                          <Calendar
+                            mode="single"
+                            selected={formData.recurring_end_date}
+                            onSelect={(date) => setFormData({ ...formData, recurring_end_date: date })}
+                            className="bg-slate-900"
+                          />
+                        </PopoverContent>
+                      </Popover>
+                    </div>
+
+                    <div className="p-3 bg-amber-500/10 border border-amber-500/30 rounded-lg">
+                      <p className="text-xs text-amber-500">
+                        <AlertCircle className="h-3 w-3 inline mr-1" />
+                        Each occurrence will be created as a separate event
+                      </p>
+                    </div>
+                  </div>
+                )}
               </div>
             )}
 
