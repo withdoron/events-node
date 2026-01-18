@@ -128,6 +128,21 @@ export default function EventFormV2({
   const [lastSaved, setLastSaved] = useState(null);
   const autoSaveTimer = useRef(null);
 
+  // Initialize custom states when loading an event
+  useEffect(() => {
+    if (event) {
+      // Set custom duration if not a preset
+      const isPreset = DURATION_PRESETS.some(p => p.minutes === event.duration_minutes);
+      if (!isPreset) {
+        setShowCustomDuration(true);
+        setCustomDuration(event.duration_minutes?.toString() || "");
+      } else {
+        setShowCustomDuration(false);
+        setCustomDuration("");
+      }
+    }
+  }, [event]);
+
   // Auto-save functionality
   useEffect(() => {
     if (!event && formData.title) {
