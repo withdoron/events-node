@@ -37,24 +37,35 @@ export default function Dashboard() {
     const startDate = new Date(eventData.start_date);
     const endDate = eventData.recurring_end_date ? new Date(eventData.recurring_end_date) : addWeeks(startDate, 12);
     const dayMap = { Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6, Sun: 0 };
-    const seriesId = crypto.randomUUID();
+    const seriesId = `series_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
 
     // Get numeric days from selected days
-    const selectedDays = eventData.recurring_days.map(d => dayMap[d]);
+    const selectedDays = eventData.recurring_days.map(d => dayMap[d]).sort((a, b) => a - b);
 
-    let currentDate = new Date(startDate);
-    currentDate.setDate(currentDate.getDate() - currentDate.getDay()); // Start from Sunday of the week
+    // Start from the actual start date's week
+    let currentWeekStart = new Date(startDate);
+    currentWeekStart.setDate(currentWeekStart.getDate() - currentWeekStart.getDay());
 
-    while (currentDate <= endDate) {
+    while (currentWeekStart <= endDate) {
       for (const dayNum of selectedDays) {
-        const eventDate = addDays(currentDate, dayNum);
+        const eventDate = new Date(currentWeekStart);
+        eventDate.setDate(currentWeekStart.getDate() + dayNum);
         
+        // Only create if within range
         if (eventDate >= startDate && eventDate <= endDate) {
+          // Preserve time from original start_date
+          const originalDate = new Date(eventData.start_date);
+          eventDate.setHours(originalDate.getHours(), originalDate.getMinutes(), 0, 0);
+          
+          const endDateTime = eventData.is_all_day 
+            ? null 
+            : new Date(eventDate.getTime() + eventData.duration_minutes * 60000);
+
           // Create event instance
           const instance = await base44.entities.Event.create({
             ...eventData,
             start_date: eventDate.toISOString(),
-            end_date: eventData.is_all_day ? null : new Date(eventDate.getTime() + eventData.duration_minutes * 60000).toISOString(),
+            end_date: endDateTime ? endDateTime.toISOString() : null,
             recurring_series_id: seriesId,
             sync_status: eventData.status === "published" ? "pending" : "not_synced",
           });
@@ -75,9 +86,12 @@ export default function Dashboard() {
         }
       }
       
-      currentDate = addWeeks(currentDate, eventData.recurring_pattern === "biweekly" ? 2 : 1);
+      // Move to next week (or 2 weeks for biweekly)
+      const weeksToAdd = eventData.recurring_pattern === "biweekly" ? 2 : 1;
+      currentWeekStart = addWeeks(currentWeekStart, weeksToAdd);
     }
 
+    console.log(`Created ${events.length} recurring event instances`);
     return events[0]; // Return first event for success callback
   };
 
