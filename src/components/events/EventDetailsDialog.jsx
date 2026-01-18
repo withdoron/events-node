@@ -39,14 +39,16 @@ export default function EventDetailsDialog({ open, onOpenChange, event }) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="bg-slate-900 border-slate-800 text-slate-100 max-w-3xl max-h-[90vh] flex flex-col">
-        <DialogHeader className="flex-shrink-0">
-          <DialogTitle className="text-2xl font-bold text-slate-100">
-            {event.title}
-          </DialogTitle>
-        </DialogHeader>
+      <DialogContent className="bg-slate-900 border-slate-800 text-slate-100 max-w-3xl h-[90vh] overflow-hidden flex flex-col p-0">
+        <div className="flex-shrink-0 px-6 pt-6">
+          <DialogHeader>
+            <DialogTitle className="text-2xl font-bold text-slate-100">
+              {event.title}
+            </DialogTitle>
+          </DialogHeader>
+        </div>
 
-        <div className="space-y-6 overflow-y-auto flex-1 pr-4">
+        <div className="space-y-6 overflow-y-auto flex-1 px-6 pb-6">
           {/* Hero Image */}
           {event.images?.[0] && (
             <div className="relative h-64 rounded-lg overflow-hidden">
