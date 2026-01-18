@@ -600,7 +600,7 @@ export default function EventFormV2({
                     onChange={(e) => setFormData({ ...formData, location: e.target.value })}
                     placeholder={formData.is_location_tbd ? "Location to be announced" : "e.g., 123 Main St, Austin, TX"}
                     disabled={formData.is_location_tbd}
-                    className="bg-slate-800 border-slate-700 text-slate-100 placeholder:text-slate-500 focus:border-amber-500"
+                    className="bg-slate-800 border-slate-700 text-slate-100 placeholder:text-slate-500 focus:border-amber-500 hover:border-amber-500/50 transition-colors"
                   />
                   {errors.location && <p className="text-red-400 text-sm">{errors.location}</p>}
                 </div>
