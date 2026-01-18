@@ -150,16 +150,9 @@ export default function Events() {
     setDeleteDialogOpen(true);
   };
 
-  const handleViewDetails = async (event) => {
-    try {
-      const fullEvent = await base44.entities.Event.get(event.id);
-      setViewingEvent(fullEvent);
-      setDetailsDialogOpen(true);
-    } catch (error) {
-      console.error('Failed to load event details:', error);
-      setViewingEvent(event);
-      setDetailsDialogOpen(true);
-    }
+  const handleViewDetails = (event) => {
+    setViewingEvent(event);
+    setDetailsDialogOpen(true);
   };
 
   const handleRetrySync = async (eventId) => {
