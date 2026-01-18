@@ -309,7 +309,7 @@ export default function EventFormV2({
       recurring_pattern: formData.is_recurring ? formData.recurring_pattern : null,
       recurring_days: formData.is_recurring ? formData.recurring_days : null,
       recurring_end_date: formData.is_recurring && formData.recurring_end_date ? 
-        formData.recurring_end_date.toISOString() : null,
+        (formData.recurring_end_date instanceof Date ? formData.recurring_end_date.toISOString() : formData.recurring_end_date) : null,
       accessibility_features: formData.accessibility_features,
       accepts_rsvps: formData.accepts_rsvps,
       additional_notes: formData.additional_notes.trim() || null,
