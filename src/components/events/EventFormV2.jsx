@@ -413,7 +413,7 @@ export default function EventFormV2({
                 onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                 placeholder="e.g., Summer Art Workshop"
                 maxLength={100}
-                className="bg-slate-800 border-slate-700 text-slate-100 placeholder:text-slate-500 focus:border-amber-500"
+                className="bg-slate-800 border-slate-700 text-slate-100 placeholder:text-slate-500 focus:border-amber-500 hover:border-amber-500/50 transition-colors"
               />
               <p className="text-xs text-slate-500">{formData.title.length} / 100 characters</p>
               {errors.title && <p className="text-red-400 text-sm">{errors.title}</p>}
