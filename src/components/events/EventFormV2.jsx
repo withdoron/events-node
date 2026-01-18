@@ -968,7 +968,7 @@ export default function EventFormV2({
                       "px-4 py-2 rounded-lg text-sm font-medium transition-all",
                       formData.age_preset === preset
                         ? "bg-amber-500 text-black"
-                        : "bg-slate-800 text-slate-300 border border-slate-700"
+                        : "bg-slate-800 text-slate-300 border border-slate-700 hover:border-amber-500/50"
                     )}
                   >
                     {preset}
