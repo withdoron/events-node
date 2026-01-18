@@ -318,6 +318,7 @@ export default function EventFormV2({
       virtual_platform: formData.virtual_platform || null,
       is_location_tbd: formData.is_location_tbd,
       images: formData.images,
+      is_free: formData.pricing_type === "free",
       pricing_type: formData.pricing_type,
       price: formData.pricing_type === "single_price" ? parseFloat(formData.price) : null,
       ticket_types: formData.pricing_type === "multiple_tickets" ? formData.ticket_types : null,
