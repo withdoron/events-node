@@ -366,6 +366,119 @@ export default function Settings() {
             </div>
           </div>
 
+          {/* Local Lane Hub Integration */}
+          <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 space-y-6">
+            <div>
+              <h2 className="text-lg font-bold text-slate-100 flex items-center gap-2">
+                <Link2 className="h-5 w-5 text-amber-500" />
+                Local Lane Hub Integration
+              </h2>
+              <p className="text-slate-400 text-sm mt-1">
+                Configure your connection to Local Lane Hub for event synchronization
+              </p>
+            </div>
+
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <Label className="text-slate-200">Spoke ID</Label>
+                <Input
+                  value={hubSettings.spoke_id}
+                  onChange={(e) =>
+                    setHubSettings({ ...hubSettings, spoke_id: e.target.value })
+                  }
+                  placeholder="e.g., austin-creative-collective"
+                  className="bg-slate-800 border-slate-700 text-slate-100 focus:border-amber-500 font-mono"
+                />
+                <p className="text-slate-500 text-xs">
+                  Your unique identifier in Local Lane Hub
+                </p>
+              </div>
+
+              <div className="space-y-2">
+                <Label className="text-slate-200">API Key</Label>
+                <div className="relative">
+                  <Input
+                    type={showSecrets.api_key ? "text" : "password"}
+                    value={hubSettings.api_key}
+                    onChange={(e) =>
+                      setHubSettings({ ...hubSettings, api_key: e.target.value })
+                    }
+                    placeholder="Enter your Local Lane API key"
+                    className="bg-slate-800 border-slate-700 text-slate-100 focus:border-amber-500 font-mono pr-10"
+                  />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setShowSecrets({
+                        ...showSecrets,
+                        api_key: !showSecrets.api_key,
+                      })
+                    }
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300"
+                  >
+                    {showSecrets.api_key ? (
+                      <EyeOff className="h-4 w-4" />
+                    ) : (
+                      <Eye className="h-4 w-4" />
+                    )}
+                  </button>
+                </div>
+                <p className="text-slate-500 text-xs">
+                  Used to authenticate with Local Lane Hub API
+                </p>
+              </div>
+
+              <div className="space-y-2">
+                <Label className="text-slate-200">Webhook Secret</Label>
+                <div className="relative">
+                  <Input
+                    type={showSecrets.webhook_secret ? "text" : "password"}
+                    value={hubSettings.webhook_secret}
+                    onChange={(e) =>
+                      setHubSettings({
+                        ...hubSettings,
+                        webhook_secret: e.target.value,
+                      })
+                    }
+                    placeholder="Enter your webhook secret"
+                    className="bg-slate-800 border-slate-700 text-slate-100 focus:border-amber-500 font-mono pr-10"
+                  />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setShowSecrets({
+                        ...showSecrets,
+                        webhook_secret: !showSecrets.webhook_secret,
+                      })
+                    }
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300"
+                  >
+                    {showSecrets.webhook_secret ? (
+                      <EyeOff className="h-4 w-4" />
+                    ) : (
+                      <Eye className="h-4 w-4" />
+                    )}
+                  </button>
+                </div>
+                <p className="text-slate-500 text-xs">
+                  Used to verify webhook signatures from Local Lane Hub
+                </p>
+              </div>
+
+              <div className="p-4 bg-amber-500/10 border border-amber-500/30 rounded-lg">
+                <p className="text-amber-500 text-sm font-medium mb-1">
+                  Important: Save as Environment Variables
+                </p>
+                <p className="text-slate-400 text-xs">
+                  After entering these values, you need to set them as environment
+                  variables in your Base44 dashboard under Settings → Environment
+                  Variables with the keys: LOCAL_LANE_API_KEY, SPOKE_ID, and
+                  SPOKE_WEBHOOK_SECRET.
+                </p>
+              </div>
+            </div>
+          </div>
+
           {/* Save Button */}
           <div className="flex justify-end">
             <Button
