@@ -519,7 +519,7 @@ export default function EventFormV2({
                           setFormData({ ...formData, duration_minutes: parseInt(e.target.value) });
                         }
                       }}
-                      className="w-32 bg-slate-800 border-slate-700 text-slate-100 focus:border-amber-500"
+                      className="w-32 bg-slate-800 border-slate-700 text-slate-100 focus:border-amber-500 hover:border-amber-500/50 transition-colors"
                     />
                     <span className="text-slate-400 text-sm">minutes</span>
                   </div>
