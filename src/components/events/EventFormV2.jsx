@@ -783,7 +783,7 @@ export default function EventFormV2({
                       "px-3 py-2 rounded-lg text-sm font-medium transition-all",
                       formData.pricing_type === type
                         ? "bg-amber-500 text-black"
-                        : "bg-slate-800 text-slate-300 border border-slate-700"
+                        : "bg-slate-800 text-slate-300 border border-slate-700 hover:border-amber-500/50"
                     )}
                   >
                     {type === "free" && "Free"}
@@ -946,7 +946,7 @@ export default function EventFormV2({
                       "px-4 py-2 rounded-lg text-sm font-medium transition-all",
                       formData.networks.includes(network)
                         ? "bg-amber-500/20 text-amber-500 border border-amber-500"
-                        : "bg-slate-800 text-slate-400 border border-slate-700"
+                        : "bg-slate-800 text-slate-400 border border-slate-700 hover:border-amber-500/50"
                     )}
                   >
                     {network}
