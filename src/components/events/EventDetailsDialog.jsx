@@ -230,35 +230,49 @@ export default function EventDetailsDialog({ open, onOpenChange, event }) {
             </div>
           )}
 
-          {/* Additional Info */}
-          {(event.age_info || event.capacity || event.additional_notes || event.punch_pass_eligible) && (
-            <div className="space-y-3 p-4 bg-slate-800 rounded-lg">
-              {event.age_info && (
-                <div>
-                  <span className="text-slate-400 text-sm block mb-1">Age & Audience</span>
-                  <span className="text-slate-300 text-sm">{event.age_info}</span>
-                </div>
-              )}
-              {event.capacity && (
-                <div>
-                  <span className="text-slate-400 text-sm block mb-1">Capacity</span>
-                  <span className="text-slate-300 text-sm">{event.capacity} people</span>
-                </div>
-              )}
-              {event.punch_pass_eligible && (
-                <div className="flex items-center gap-2 pt-2 border-t border-slate-700">
-                  <Badge className="bg-amber-500/20 text-amber-300 border-amber-500/30">
-                    Punch Pass Eligible
-                  </Badge>
-                </div>
-              )}
-              {event.additional_notes && (
-                <div>
-                  <span className="text-slate-400 text-sm block mb-1">Additional Info</span>
-                  <span className="text-slate-300 text-sm">{event.additional_notes}</span>
-                </div>
-              )}
-            </div>
+          {/* Age & Audience, Capacity, Punch Pass */}
+          {(event.age_info || event.capacity || event.punch_pass_eligible) && (
+           <div className="space-y-3 p-4 bg-slate-800 rounded-lg">
+             {event.age_info && (
+               <div>
+                 <span className="text-slate-400 text-sm block mb-1">Age & Audience</span>
+                 <span className="text-slate-300 text-sm">{event.age_info}</span>
+               </div>
+             )}
+             {event.capacity && (
+               <div>
+                 <span className="text-slate-400 text-sm block mb-1">Capacity</span>
+                 <span className="text-slate-300 text-sm">{event.capacity} people</span>
+               </div>
+             )}
+             {event.punch_pass_eligible && (
+               <div className="flex items-center gap-2">
+                 <Badge className="bg-amber-500/20 text-amber-300 border-amber-500/30">
+                   Punch Pass Eligible
+                 </Badge>
+               </div>
+             )}
+           </div>
+          )}
+
+          {/* Additional Settings */}
+          {(event.accepts_rsvps !== undefined || event.additional_notes) && (
+           <div className="space-y-3 p-4 bg-slate-800 rounded-lg">
+             {event.accepts_rsvps !== undefined && (
+               <div className="flex items-center gap-2">
+                 {event.accepts_rsvps && <span className="text-amber-500">✓</span>}
+                 <span className="text-slate-300 text-sm">
+                   {event.accepts_rsvps ? "Accepts RSVPs" : "Does not accept RSVPs"}
+                 </span>
+               </div>
+             )}
+             {event.additional_notes && (
+               <div>
+                 <span className="text-slate-400 text-sm block mb-1">Additional Info</span>
+                 <span className="text-slate-300 text-sm">{event.additional_notes}</span>
+               </div>
+             )}
+           </div>
           )}
 
           {/* RSVPs */}
