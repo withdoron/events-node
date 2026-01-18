@@ -29,26 +29,33 @@ Deno.serve(async (req) => {
       }, { status: 500 });
     }
 
-    // If event was synced, delete from Local Lane
-    if (event.sync_id) {
-      const response = await fetch(`https://locallane.app/api/events/${event.sync_id}`, {
-        method: 'DELETE',
-        headers: {
-          'Authorization': `Bearer ${LOCAL_LANE_API_KEY}`,
-        },
-      });
+    // Delete from local database first
+    await base44.asServiceRole.entities.Event.delete(eventId);
 
-      if (!response.ok && response.status !== 404) {
-        const errorData = await response.text();
-        return Response.json({ 
-          error: 'Failed to delete from Local Lane',
-          details: errorData 
-        }, { status: response.status });
+    // If event was synced, try to delete from Local Lane (but don't fail if this doesn't work)
+    if (event.sync_id) {
+      try {
+        const response = await fetch(`https://preview--local-connect-c9b011d3.base44.app/functions/deleteEvent`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${LOCAL_LANE_API_KEY}`,
+          },
+          body: JSON.stringify({
+            spoke_id: Deno.env.get('SPOKE_ID'),
+            spoke_event_id: eventId,
+            sync_id: event.sync_id,
+          }),
+        });
+
+        if (!response.ok && response.status !== 404) {
+          console.error('Failed to delete from Local Lane, but local delete succeeded');
+        }
+      } catch (error) {
+        console.error('Error deleting from Local Lane:', error.message);
+        // Don't fail the whole operation if Local Lane delete fails
       }
     }
-
-    // Delete from local database
-    await base44.asServiceRole.entities.Event.delete(eventId);
 
     return Response.json({
       success: true,
