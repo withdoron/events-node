@@ -46,24 +46,29 @@ export default function Dashboard() {
 
   // Create event mutation
   const createMutation = useMutation({
-    mutationFn: (data) => base44.entities.Event.create({
-      ...data,
-      sync_status: "pending",
-    }),
-    onSuccess: (newEvent) => {
+    mutationFn: async (data) => {
+      const newEvent = await base44.entities.Event.create({
+        ...data,
+        sync_status: "pending",
+      });
+      
+      // Trigger sync to Local Lane
+      try {
+        await base44.functions.invoke('syncEventToLocalLane', {
+          eventId: newEvent.id,
+          action: 'create',
+        });
+      } catch (error) {
+        console.error('Sync failed:', error);
+      }
+      
+      return newEvent;
+    },
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["events"] });
       setFormOpen(false);
       setEditingEvent(null);
-      toast.success("Event created successfully!");
-      // Simulate sync (in real app, this would trigger backend function)
-      setTimeout(() => {
-        base44.entities.Event.update(newEvent.id, {
-          sync_status: "synced",
-          last_synced_at: new Date().toISOString(),
-          local_lane_url: "https://locallane.com/events/" + newEvent.id,
-        });
-        queryClient.invalidateQueries({ queryKey: ["events"] });
-      }, 2000);
+      toast.success("Event created and syncing to Local Lane!");
     },
     onError: () => {
       toast.error("Failed to create event");
@@ -72,23 +77,27 @@ export default function Dashboard() {
 
   // Update event mutation
   const updateMutation = useMutation({
-    mutationFn: ({ id, data }) => base44.entities.Event.update(id, {
-      ...data,
-      sync_status: "pending",
-    }),
-    onSuccess: (_, { id }) => {
+    mutationFn: async ({ id, data }) => {
+      await base44.entities.Event.update(id, {
+        ...data,
+        sync_status: "pending",
+      });
+      
+      // Trigger sync to Local Lane
+      try {
+        await base44.functions.invoke('syncEventToLocalLane', {
+          eventId: id,
+          action: 'update',
+        });
+      } catch (error) {
+        console.error('Sync failed:', error);
+      }
+    },
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["events"] });
       setFormOpen(false);
       setEditingEvent(null);
-      toast.success("Event updated successfully!");
-      // Simulate sync
-      setTimeout(() => {
-        base44.entities.Event.update(id, {
-          sync_status: "synced",
-          last_synced_at: new Date().toISOString(),
-        });
-        queryClient.invalidateQueries({ queryKey: ["events"] });
-      }, 2000);
+      toast.success("Event updated and syncing to Local Lane!");
     },
     onError: () => {
       toast.error("Failed to update event");
@@ -97,12 +106,16 @@ export default function Dashboard() {
 
   // Delete event mutation
   const deleteMutation = useMutation({
-    mutationFn: (id) => base44.entities.Event.delete(id),
+    mutationFn: async (id) => {
+      await base44.functions.invoke('deleteEventFromLocalLane', {
+        eventId: id,
+      });
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["events"] });
       setDeleteDialogOpen(false);
       setEventToDelete(null);
-      toast.success("Event deleted successfully!");
+      toast.success("Event deleted from Local Lane!");
     },
     onError: () => {
       toast.error("Failed to delete event");
@@ -135,20 +148,15 @@ export default function Dashboard() {
     setRetryingIds((prev) => [...prev, eventId]);
     try {
       await base44.entities.Event.update(eventId, { sync_status: "pending" });
+      await base44.functions.invoke('syncEventToLocalLane', {
+        eventId: eventId,
+        action: 'update',
+      });
       queryClient.invalidateQueries({ queryKey: ["events"] });
-      // Simulate sync
-      setTimeout(async () => {
-        await base44.entities.Event.update(eventId, {
-          sync_status: "synced",
-          last_synced_at: new Date().toISOString(),
-          sync_error: null,
-        });
-        queryClient.invalidateQueries({ queryKey: ["events"] });
-        toast.success("Event synced successfully!");
-        setRetryingIds((prev) => prev.filter((id) => id !== eventId));
-      }, 2000);
+      toast.success("Event synced successfully!");
+      setRetryingIds((prev) => prev.filter((id) => id !== eventId));
     } catch (error) {
-      toast.error("Sync failed");
+      toast.error("Sync failed: " + error.message);
       setRetryingIds((prev) => prev.filter((id) => id !== eventId));
     }
   };
