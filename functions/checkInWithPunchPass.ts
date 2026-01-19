@@ -34,11 +34,17 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'Event not found' }, { status: 404 });
     }
 
-    // Call Hub API to validate PIN, check balance, and deduct punch
+    // Call Hub API to deduct punch
     const requestPayload = {
-      action: 'validate_punch_pass',
+      action: 'deduct_punch',
       user_email: memberEmail,
       pin: memberPin,
+      event_id: eventId,
+      event_title: event.title,
+      event_date: event.start_date,
+      location: event.location || 'Unknown',
+      punch_cost: punchCost,
+      checked_in_by: user.email
     };
     console.log('Calling Hub validatePunchPass with:', requestPayload);
 
