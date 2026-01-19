@@ -1,8 +1,10 @@
 import { useState, useEffect, useRef } from "react";
 import { format, addMinutes } from "date-fns";
+import { useOrganizationTier } from "../hooks/useOrganizationTier";
+import { LockedFeature } from "../ui/LockedFeature";
 import { 
   X, Loader2, CalendarIcon, Info, Upload, Trash2, GripVertical,
-  MapPin, Video, Clock, DollarSign, Users, AlertCircle
+  MapPin, Video, Clock, DollarSign, Users, AlertCircle, Lock
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -87,6 +89,7 @@ export default function EventFormV2({
   isSubmitting,
   organizationTier = "basic",
 }) {
+  const { tier, hasFeature } = useOrganizationTier();
   const [formData, setFormData] = useState({
     title: "",
     description: "",
@@ -532,16 +535,38 @@ export default function EventFormV2({
                 )}
 
                 {/* This event repeats - moved here */}
-                <div className="flex items-center gap-3 pt-2">
-                  <Checkbox
-                    id="recurring"
-                    checked={formData.is_recurring}
-                    onCheckedChange={(checked) => setFormData({ ...formData, is_recurring: checked })}
-                  />
-                  <Label htmlFor="recurring" className="text-slate-200 font-bold cursor-pointer">
-                    This event repeats
-                  </Label>
-                </div>
+                {hasFeature('recurring') ? (
+                  <div className="flex items-center gap-3 pt-2">
+                    <Checkbox
+                      id="recurring"
+                      checked={formData.is_recurring}
+                      onCheckedChange={(checked) => setFormData({ ...formData, is_recurring: checked })}
+                    />
+                    <Label htmlFor="recurring" className="text-slate-200 font-bold cursor-pointer">
+                      This event repeats
+                    </Label>
+                  </div>
+                ) : (
+                  <div className="relative pt-2">
+                    <div className="flex items-center gap-3 opacity-50">
+                      <Checkbox id="recurring-locked" disabled />
+                      <Label className="text-slate-400">
+                        This event repeats
+                      </Label>
+                      <Lock className="h-4 w-4 text-amber-500" />
+                    </div>
+                    <p className="text-xs text-slate-500 mt-1 ml-7">
+                      Recurring events require Community tier or higher.{' '}
+                      <button
+                        type="button"
+                        onClick={() => window.open('https://hub.locallane.com/pricing?target=community', '_blank')}
+                        className="text-amber-500 hover:underline"
+                      >
+                        Upgrade now
+                      </button>
+                    </p>
+                  </div>
+                )}
 
                 {formData.is_recurring && (
                   <div className="space-y-4 pl-7">
@@ -775,25 +800,48 @@ export default function EventFormV2({
             <div className="space-y-3">
               <Label className="text-slate-200">Pricing Type</Label>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-                {["free", "single_price", "multiple_tickets", "pay_what_you_wish"].map((type) => (
-                  <button
-                    key={type}
-                    type="button"
-                    onClick={() => setFormData({ ...formData, pricing_type: type })}
-                    className={cn(
-                      "px-3 py-2 rounded-lg text-sm font-medium transition-all",
-                      formData.pricing_type === type
-                        ? "bg-amber-500 text-black"
-                        : "bg-slate-800 text-slate-300 border border-slate-700 hover:border-amber-500/50"
-                    )}
-                  >
-                    {type === "free" && "Free"}
-                    {type === "single_price" && "Single Price"}
-                    {type === "multiple_tickets" && "Multiple Tickets"}
-                    {type === "pay_what_you_wish" && "Pay What You Wish"}
-                  </button>
-                ))}
+                {["free", "single_price", "multiple_tickets", "pay_what_you_wish"].map((type) => {
+                  const isLocked = type === "multiple_tickets" && !hasFeature('multiple_tickets');
+                  return (
+                    <button
+                      key={type}
+                      type="button"
+                      onClick={() => !isLocked && setFormData({ ...formData, pricing_type: type })}
+                      disabled={isLocked}
+                      className={cn(
+                        "px-3 py-2 rounded-lg text-sm font-medium transition-all relative",
+                        formData.pricing_type === type
+                          ? "bg-amber-500 text-black"
+                          : isLocked
+                          ? "bg-slate-800/50 text-slate-500 border border-slate-700 cursor-not-allowed"
+                          : "bg-slate-800 text-slate-300 border border-slate-700 hover:border-amber-500/50"
+                      )}
+                    >
+                      {type === "free" && "Free"}
+                      {type === "single_price" && "Single Price"}
+                      {type === "multiple_tickets" && (
+                        <>
+                          Multiple Tickets
+                          {isLocked && <Lock className="h-3 w-3 ml-1 inline" />}
+                        </>
+                      )}
+                      {type === "pay_what_you_wish" && "Pay What You Wish"}
+                    </button>
+                  );
+                })}
               </div>
+              {!hasFeature('multiple_tickets') && (
+                <p className="text-xs text-slate-500">
+                  Multiple ticket types require Community tier.{' '}
+                  <button
+                    type="button"
+                    onClick={() => window.open('https://hub.locallane.com/pricing?target=community', '_blank')}
+                    className="text-amber-500 hover:underline"
+                  >
+                    Upgrade
+                  </button>
+                </p>
+              )}
             </div>
 
             {/* Single Price */}
@@ -888,18 +936,70 @@ export default function EventFormV2({
             )}
 
             {/* Punch Pass */}
-            {organizationTier === "tier2" && (
-              <div className="flex items-center gap-3 p-4 bg-amber-500/10 border border-amber-500/30 rounded-xl">
-                <Checkbox
-                  id="punch_pass"
-                  checked={formData.punch_pass_eligible}
-                  onCheckedChange={(checked) => setFormData({ ...formData, punch_pass_eligible: checked })}
-                />
-                <div>
-                  <Label htmlFor="punch_pass" className="text-amber-500 font-medium cursor-pointer">
-                    Punch Pass Eligible
-                  </Label>
-                  <p className="text-slate-400 text-sm">This event accepts Punch Pass payments</p>
+            {hasFeature('punch_pass') ? (
+              <div className="space-y-3">
+                <div className="flex items-center gap-3 p-4 bg-amber-500/10 border border-amber-500/30 rounded-xl">
+                  <Checkbox
+                    id="punch_pass"
+                    checked={formData.punch_pass_eligible}
+                    onCheckedChange={(checked) => setFormData({ ...formData, punch_pass_eligible: checked })}
+                  />
+                  <div className="flex-1">
+                    <Label htmlFor="punch_pass" className="text-amber-500 font-medium cursor-pointer">
+                      Punch Pass Eligible
+                    </Label>
+                    <p className="text-slate-400 text-sm">This event accepts Punch Pass payments</p>
+                  </div>
+                </div>
+                {formData.punch_pass_eligible && (
+                  <div className="pl-4">
+                    <Label className="text-slate-200 mb-2 block">Punch Cost</Label>
+                    <div className="flex gap-2">
+                      {[1, 2, 3, 4, 5].map((cost) => (
+                        <button
+                          key={cost}
+                          type="button"
+                          onClick={() => setFormData({ ...formData, punch_cost: cost })}
+                          className={cn(
+                            "px-4 py-2 rounded-lg text-sm font-medium transition-all",
+                            formData.punch_cost === cost
+                              ? "bg-amber-500 text-black"
+                              : "bg-slate-800 text-slate-300 border border-slate-700 hover:border-amber-500/50"
+                          )}
+                        >
+                          {cost} {cost === 1 ? 'punch' : 'punches'}
+                        </button>
+                      ))}
+                    </div>
+                    <p className="text-xs text-slate-500 mt-2">
+                      You earn 85% of punch value (${(formData.punch_cost || 1) * 0.85} per redemption)
+                    </p>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="relative">
+                <div className="p-4 bg-slate-800/50 border border-slate-700 rounded-xl opacity-50">
+                  <div className="flex items-center gap-3">
+                    <Checkbox disabled />
+                    <div>
+                      <Label className="text-slate-400">Punch Pass Eligible</Label>
+                      <p className="text-slate-500 text-sm">This event accepts Punch Pass payments</p>
+                    </div>
+                  </div>
+                </div>
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <div className="text-center">
+                    <Lock className="h-6 w-6 text-amber-500 mx-auto mb-1" />
+                    <p className="text-xs text-slate-300 font-medium">Community tier required</p>
+                    <button
+                      type="button"
+                      onClick={() => window.open('https://hub.locallane.com/pricing?target=community', '_blank')}
+                      className="text-xs text-amber-500 hover:underline mt-1"
+                    >
+                      Upgrade now
+                    </button>
+                  </div>
                 </div>
               </div>
             )}
@@ -1004,28 +1104,30 @@ export default function EventFormV2({
 
 
           {/* Section 6: Accessibility */}
-          <div className="space-y-6 p-6 bg-slate-800/20 border border-slate-700 rounded-xl">
-            <h3 className="text-lg font-bold text-slate-100 flex items-center gap-2">
-              <Users className="h-5 w-5 text-amber-500" />
-              Accessibility & Inclusion
-            </h3>
+          {hasFeature('accessibility_features') ? (
+            <div className="space-y-6 p-6 bg-slate-800/20 border border-slate-700 rounded-xl">
+              <h3 className="text-lg font-bold text-slate-100 flex items-center gap-2">
+                <Users className="h-5 w-5 text-amber-500" />
+                Accessibility & Inclusion
+              </h3>
 
-            <div className="space-y-3">
-              {ACCESSIBILITY_OPTIONS.map((option) => (
-                <div key={option.value} className="flex items-center gap-3 p-3 rounded-lg border border-slate-700 hover:border-amber-500/50 transition-colors cursor-pointer">
-                  <Checkbox
-                    id={option.value}
-                    checked={formData.accessibility_features.includes(option.value)}
-                    onCheckedChange={() => toggleAccessibility(option.value)}
-                    className={formData.accessibility_features.includes(option.value) ? "[&>span]:bg-emerald-500 [&>span]:border-emerald-500" : ""}
-                  />
-                  <Label htmlFor={option.value} className="text-slate-300 cursor-pointer flex-1">
-                    {option.label}
-                  </Label>
-                </div>
-              ))}
+              <div className="space-y-3">
+                {ACCESSIBILITY_OPTIONS.map((option) => (
+                  <div key={option.value} className="flex items-center gap-3 p-3 rounded-lg border border-slate-700 hover:border-amber-500/50 transition-colors cursor-pointer">
+                    <Checkbox
+                      id={option.value}
+                      checked={formData.accessibility_features.includes(option.value)}
+                      onCheckedChange={() => toggleAccessibility(option.value)}
+                      className={formData.accessibility_features.includes(option.value) ? "[&>span]:bg-emerald-500 [&>span]:border-emerald-500" : ""}
+                    />
+                    <Label htmlFor={option.value} className="text-slate-300 cursor-pointer flex-1">
+                      {option.label}
+                    </Label>
+                  </div>
+                ))}
+              </div>
             </div>
-          </div>
+          ) : null}
 
           {/* Section 7: Additional Settings */}
           <div className="space-y-6 p-6 bg-slate-800/50 border border-slate-700 rounded-xl">

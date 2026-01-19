@@ -41,12 +41,14 @@ Deno.serve(async (req) => {
       network_membership: network_membership || null,
     });
 
+    // Return success with celebration message
     return Response.json({
       success: true,
-      message: `Organization tier updated to ${tier}`,
+      message: `🎉 Welcome to ${tier.charAt(0).toUpperCase() + tier.slice(1)} tier!`,
       organization_id: org.id,
       tier,
-      features_unlocked
+      features_unlocked,
+      celebration: true,
     });
 
   } catch (error) {
