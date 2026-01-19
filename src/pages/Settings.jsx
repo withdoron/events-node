@@ -192,12 +192,13 @@ export default function Settings() {
                     <button
                       key={key}
                       onClick={() => handleTierOverride(key)}
-                      disabled={isCurrent}
+                      disabled={updateMutation.isPending}
                       className={cn(
-                        "p-3 rounded-lg border-2 transition-all text-left",
+                        "p-3 rounded-lg border-2 transition-all text-left cursor-pointer hover:scale-105",
                         isCurrent
                           ? "border-purple-500 bg-purple-500/20"
-                          : "border-slate-700 hover:border-purple-500/50 hover:bg-slate-800"
+                          : "border-slate-700 hover:border-purple-500/50 hover:bg-slate-800",
+                        updateMutation.isPending && "opacity-50 cursor-not-allowed"
                       )}
                     >
                       <div className="flex items-center gap-2 mb-1">
