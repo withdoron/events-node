@@ -53,6 +53,7 @@ Deno.serve(async (req) => {
 
     if (!response.ok) {
       const errorData = await response.json();
+      console.log('Hub check-in error response:', errorData);
       return Response.json({ 
         error: errorData.error || 'Check-in failed',
         details: errorData.details || 'Unknown error'
