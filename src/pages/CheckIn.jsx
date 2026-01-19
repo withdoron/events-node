@@ -1,0 +1,304 @@
+import { useState, useEffect } from "react";
+import { base44 } from "@/api/base44Client";
+import { useQuery } from "@tanstack/react-query";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Search, CheckCircle2, XCircle, UserCheck, Ticket, Lock } from "lucide-react";
+import { toast } from "sonner";
+import { cn } from "@/lib/utils";
+
+export default function CheckIn() {
+  const [selectedEventId, setSelectedEventId] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedUser, setSelectedUser] = useState(null);
+  const [pin, setPin] = useState("");
+  const [isValidating, setIsValidating] = useState(false);
+  const [validationResult, setValidationResult] = useState(null);
+
+  // Fetch all events
+  const { data: events = [] } = useQuery({
+    queryKey: ['events'],
+    queryFn: () => base44.entities.Event.list('-start_date', 100),
+  });
+
+  // Fetch all users with punch pass
+  const { data: users = [] } = useQuery({
+    queryKey: ['users-with-punch-pass'],
+    queryFn: () => base44.entities.User.list(),
+  });
+
+  // Filter users by search query
+  const filteredUsers = users.filter(user => {
+    if (!searchQuery) return false;
+    const query = searchQuery.toLowerCase();
+    return (
+      user.full_name?.toLowerCase().includes(query) ||
+      user.email?.toLowerCase().includes(query)
+    );
+  });
+
+  const selectedEvent = events.find(e => e.id === selectedEventId);
+
+  const handleUserSelect = (user) => {
+    setSelectedUser(user);
+    setSearchQuery(user.full_name);
+    setPin("");
+    setValidationResult(null);
+  };
+
+  const handleValidatePunchPass = async () => {
+    if (!selectedUser || !pin || !selectedEventId) {
+      toast.error("Please select an event, user, and enter PIN");
+      return;
+    }
+
+    if (pin.length !== 4 || !/^\d+$/.test(pin)) {
+      toast.error("PIN must be 4 digits");
+      return;
+    }
+
+    setIsValidating(true);
+    try {
+      const result = await base44.functions.invoke('validatePunchPass', {
+        user_id: selectedUser.id,
+        pin: pin,
+        event_id: selectedEventId,
+        event_name: selectedEvent.title
+      });
+
+      setValidationResult(result.data);
+      
+      if (result.data.success) {
+        toast.success(`✅ ${selectedUser.full_name} checked in!`);
+        // Reset for next check-in
+        setTimeout(() => {
+          setSelectedUser(null);
+          setSearchQuery("");
+          setPin("");
+          setValidationResult(null);
+        }, 3000);
+      } else {
+        toast.error(result.data.message || "Validation failed");
+      }
+    } catch (error) {
+      toast.error("Failed to validate punch pass: " + error.message);
+      setValidationResult({ success: false, message: error.message });
+    } finally {
+      setIsValidating(false);
+    }
+  };
+
+  const handlePinKeyPress = (e) => {
+    if (e.key === 'Enter') {
+      handleValidatePunchPass();
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 py-8 px-4">
+      <div className="max-w-3xl mx-auto space-y-6">
+        {/* Header */}
+        <div className="text-center mb-8">
+          <div className="flex items-center justify-center gap-3 mb-2">
+            <UserCheck className="h-8 w-8 text-amber-500" />
+            <h1 className="text-4xl font-bold text-slate-100">Event Check-In</h1>
+          </div>
+          <p className="text-slate-400">Verify and check in attendees with Punch Pass</p>
+        </div>
+
+        {/* Event Selection */}
+        <Card className="bg-slate-900/50 border-slate-800 backdrop-blur">
+          <CardHeader>
+            <CardTitle className="text-slate-100 flex items-center gap-2">
+              <Ticket className="h-5 w-5 text-amber-500" />
+              Select Event
+            </CardTitle>
+            <CardDescription className="text-slate-400">
+              Choose the event you're checking people into
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Select value={selectedEventId} onValueChange={setSelectedEventId}>
+              <SelectTrigger className="bg-slate-800 border-slate-700 text-slate-100">
+                <SelectValue placeholder="Select an event..." />
+              </SelectTrigger>
+              <SelectContent>
+                {events
+                  .filter(event => event.punch_pass_eligible)
+                  .map((event) => (
+                    <SelectItem key={event.id} value={event.id}>
+                      {event.title} - {new Date(event.start_date).toLocaleDateString()}
+                    </SelectItem>
+                  ))}
+              </SelectContent>
+            </Select>
+            {selectedEvent && (
+              <div className="mt-3 p-3 bg-slate-800/50 rounded-lg">
+                <p className="text-sm text-slate-300">{selectedEvent.title}</p>
+                <p className="text-xs text-slate-500 mt-1">
+                  {new Date(selectedEvent.start_date).toLocaleString()}
+                </p>
+                <Badge className="mt-2 bg-amber-500/10 text-amber-500 border-amber-500/30">
+                  Punch Cost: {selectedEvent.punch_cost || 1} punch{selectedEvent.punch_cost > 1 ? 'es' : ''}
+                </Badge>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Check-in Card */}
+        {selectedEventId && (
+          <Card className="bg-slate-900/50 border-slate-800 backdrop-blur">
+            <CardHeader>
+              <CardTitle className="text-slate-100 flex items-center gap-2">
+                <Search className="h-5 w-5 text-amber-500" />
+                Find Attendee
+              </CardTitle>
+              <CardDescription className="text-slate-400">
+                Search by name or email, then enter their PIN to check them in
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              {/* Search */}
+              <div className="space-y-2">
+                <Label className="text-slate-200">Search Attendee</Label>
+                <div className="relative">
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-500" />
+                  <Input
+                    value={searchQuery}
+                    onChange={(e) => {
+                      setSearchQuery(e.target.value);
+                      setSelectedUser(null);
+                      setValidationResult(null);
+                    }}
+                    placeholder="Type name or email..."
+                    className="pl-10 bg-slate-800 border-slate-700 text-slate-100 text-lg h-14"
+                  />
+                </div>
+
+                {/* Search Results */}
+                {searchQuery && !selectedUser && filteredUsers.length > 0 && (
+                  <div className="mt-2 bg-slate-800 border border-slate-700 rounded-lg divide-y divide-slate-700 max-h-64 overflow-y-auto">
+                    {filteredUsers.slice(0, 10).map((user) => (
+                      <button
+                        key={user.id}
+                        onClick={() => handleUserSelect(user)}
+                        className="w-full p-4 text-left hover:bg-slate-700/50 transition-colors"
+                      >
+                        <p className="font-medium text-slate-100">{user.full_name}</p>
+                        <p className="text-sm text-slate-400">{user.email}</p>
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                {searchQuery && !selectedUser && filteredUsers.length === 0 && (
+                  <p className="text-sm text-slate-500 mt-2">No users found</p>
+                )}
+              </div>
+
+              {/* PIN Entry */}
+              {selectedUser && !validationResult && (
+                <div className="space-y-4 p-4 bg-slate-800/50 rounded-lg border border-slate-700">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="font-semibold text-slate-100 text-lg">{selectedUser.full_name}</p>
+                      <p className="text-sm text-slate-400">{selectedUser.email}</p>
+                    </div>
+                    <Badge className="bg-amber-500/10 text-amber-500 border-amber-500/30">
+                      Selected
+                    </Badge>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label className="text-slate-200 flex items-center gap-2">
+                      <Lock className="h-4 w-4" />
+                      Enter 4-Digit PIN
+                    </Label>
+                    <Input
+                      type="password"
+                      inputMode="numeric"
+                      maxLength={4}
+                      value={pin}
+                      onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))}
+                      onKeyPress={handlePinKeyPress}
+                      placeholder="••••"
+                      className="bg-slate-800 border-slate-700 text-slate-100 text-2xl text-center tracking-widest h-16"
+                      autoFocus
+                    />
+                    <p className="text-xs text-slate-500">
+                      Ask the attendee for their 4-digit PIN
+                    </p>
+                  </div>
+
+                  <Button
+                    onClick={handleValidatePunchPass}
+                    disabled={pin.length !== 4 || isValidating}
+                    className="w-full bg-amber-500 hover:bg-amber-400 text-black font-semibold h-12 text-lg"
+                  >
+                    {isValidating ? "Validating..." : "Check In"}
+                  </Button>
+                </div>
+              )}
+
+              {/* Validation Result */}
+              {validationResult && (
+                <div className={cn(
+                  "p-6 rounded-lg border-2 text-center space-y-3",
+                  validationResult.success
+                    ? "bg-emerald-500/10 border-emerald-500"
+                    : "bg-red-500/10 border-red-500"
+                )}>
+                  {validationResult.success ? (
+                    <>
+                      <CheckCircle2 className="h-16 w-16 text-emerald-500 mx-auto" />
+                      <div>
+                        <h3 className="text-2xl font-bold text-emerald-500">Check-In Successful!</h3>
+                        <p className="text-slate-300 mt-2">{selectedUser.full_name}</p>
+                      </div>
+                      {validationResult.punches_remaining !== undefined && (
+                        <div className="pt-3 border-t border-emerald-500/30">
+                          <p className="text-sm text-slate-400">Punches Remaining</p>
+                          <p className="text-3xl font-bold text-emerald-500">
+                            {validationResult.punches_remaining}
+                          </p>
+                        </div>
+                      )}
+                    </>
+                  ) : (
+                    <>
+                      <XCircle className="h-16 w-16 text-red-500 mx-auto" />
+                      <div>
+                        <h3 className="text-2xl font-bold text-red-500">Check-In Failed</h3>
+                        <p className="text-slate-300 mt-2">{validationResult.message}</p>
+                      </div>
+                    </>
+                  )}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Instructions */}
+        {!selectedEventId && (
+          <Card className="bg-slate-900/50 border-slate-800 backdrop-blur">
+            <CardContent className="pt-6">
+              <div className="text-center text-slate-400 space-y-4">
+                <UserCheck className="h-12 w-12 text-slate-600 mx-auto" />
+                <div>
+                  <p className="font-medium text-slate-300">Get Started</p>
+                  <p className="text-sm mt-1">Select an event above to begin checking in attendees</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+      </div>
+    </div>
+  );
+}

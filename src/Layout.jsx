@@ -15,6 +15,7 @@ import {
   DollarSign,
   TrendingUp,
   Mail,
+  UserCheck,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -62,6 +63,7 @@ export default function Layout({ children, currentPageName }) {
   const baseNavItems = [
     { name: "Dashboard", page: "Dashboard", icon: LayoutDashboard },
     { name: "Events", page: "Events", icon: Calendar },
+    { name: "Check-In", page: "CheckIn", icon: UserCheck },
   ];
 
   const tierNavItems = [];
