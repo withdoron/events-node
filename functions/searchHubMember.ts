@@ -57,9 +57,11 @@ Deno.serve(async (req) => {
 
     const members = await response.json();
 
+    console.log('Hub members response:', members);
+
     return Response.json({ 
       success: true,
-      members 
+      members: Array.isArray(members) ? members : members.members || members.data || []
     });
 
   } catch (error) {
