@@ -9,12 +9,12 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'Unauthorized' }, { status: 403 });
     }
 
-    const { memberId, memberPin, eventId, punchCost } = await req.json();
+    const { memberId, memberEmail, memberPin, eventId, punchCost } = await req.json();
 
-    if (!memberId || !memberPin || !eventId || !punchCost) {
+    if (!memberId || !memberEmail || !memberPin || !eventId || !punchCost) {
       return Response.json({ 
         error: 'Missing required parameters',
-        details: 'memberId, memberPin, eventId, and punchCost are required'
+        details: 'memberId, memberEmail, memberPin, eventId, and punchCost are required'
       }, { status: 400 });
     }
 
@@ -36,12 +36,9 @@ Deno.serve(async (req) => {
 
     // Call Hub API to validate PIN, check balance, and deduct punch
     console.log('Calling Hub validatePunchPass with:', {
-      member_id: memberId,
+      action: 'validate_and_deduct',
+      user_email: memberEmail,
       pin: memberPin,
-      spoke_id: SPOKE_ID,
-      event_id: eventId,
-      event_title: event.title,
-      punch_cost: punchCost,
     });
 
     const response = await fetch('https://locallane.app/functions/validatePunchPass', {
@@ -51,12 +48,9 @@ Deno.serve(async (req) => {
         'Authorization': `Bearer ${LOCAL_LANE_API_KEY}`,
       },
       body: JSON.stringify({ 
-        member_id: memberId,
+        action: 'validate_and_deduct',
+        user_email: memberEmail,
         pin: memberPin,
-        spoke_id: SPOKE_ID,
-        event_id: eventId,
-        event_title: event.title,
-        punch_cost: punchCost,
       }),
     });
 
