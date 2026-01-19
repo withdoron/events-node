@@ -75,6 +75,7 @@ export default function CheckIn() {
     try {
       const result = await base44.functions.invoke('checkInWithPunchPass', {
         memberId: selectedUser.id,
+        memberEmail: selectedUser.email,
         memberPin: pin,
         eventId: selectedEventId,
         punchCost: selectedEvent.punch_cost || 1
