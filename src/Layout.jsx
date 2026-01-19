@@ -24,6 +24,7 @@ export default function Layout({ children, currentPageName }) {
   const [user, setUser] = useState(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const location = useLocation();
+  // Force rebuild to refresh modules
 
   // Check if user is authenticated
   useEffect(() => {
