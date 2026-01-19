@@ -12,6 +12,9 @@ import {
   X,
   Home,
   ExternalLink,
+  DollarSign,
+  TrendingUp,
+  Mail,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -51,10 +54,31 @@ export default function Layout({ children, currentPageName }) {
     base44.auth.logout();
   };
 
-  // Admin navigation items
-  const adminNavItems = [
+  // Get tier for conditional navigation
+  const tier = organization?.subscription_tier || 'basic';
+
+  // Admin navigation items (tier-based)
+  const baseNavItems = [
     { name: "Dashboard", page: "Dashboard", icon: LayoutDashboard },
     { name: "Events", page: "Events", icon: Calendar },
+  ];
+
+  const tierNavItems = [];
+  
+  // Community+ gets Revenue Dashboard
+  if (tier === 'community' || tier === 'plus' || tier === 'enterprise') {
+    tierNavItems.push({ name: "Revenue", page: "RevenueDashboard", icon: DollarSign });
+  }
+  
+  // Plus+ gets Analytics and Email Campaigns
+  if (tier === 'plus' || tier === 'enterprise') {
+    tierNavItems.push({ name: "Analytics", page: "Analytics", icon: TrendingUp });
+    tierNavItems.push({ name: "Campaigns", page: "EmailCampaigns", icon: Mail });
+  }
+
+  const adminNavItems = [
+    ...baseNavItems,
+    ...tierNavItems,
     { name: "Settings", page: "Settings", icon: Settings },
   ];
 

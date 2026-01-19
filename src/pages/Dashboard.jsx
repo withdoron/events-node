@@ -1,7 +1,10 @@
 import { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Plus, Calendar, Users, TrendingUp, AlertCircle, RefreshCw, Search, Filter } from "lucide-react";
+import { useOrganizationTier } from "../components/hooks/useOrganizationTier";
+import { createPageUrl } from "@/utils";
+import { Link } from "react-router-dom";
+import { Plus, Calendar, Users, TrendingUp, AlertCircle, RefreshCw, Search, Filter, DollarSign, Eye, ArrowUpRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -30,6 +33,7 @@ export default function Dashboard() {
   const [retryingIds, setRetryingIds] = useState([]);
 
   const queryClient = useQueryClient();
+  const { tier, hasFeature, organization } = useOrganizationTier();
 
   // Generate recurring event instances
   const generateRecurringEvents = async (eventData) => {
@@ -95,12 +99,7 @@ export default function Dashboard() {
     return events[0]; // Return first event for success callback
   };
 
-  // Fetch organization
-  const { data: organizations = [] } = useQuery({
-    queryKey: ["organizations"],
-    queryFn: () => base44.entities.Organization.list(),
-  });
-  const organization = organizations[0];
+
 
   // Fetch events
   const { data: events = [], isLoading: eventsLoading } = useQuery({
@@ -287,10 +286,11 @@ export default function Dashboard() {
             <h1 className="text-3xl font-bold text-slate-100">
               Welcome back{organization?.name ? `, ${organization.name}` : ""}
             </h1>
-            <p className="text-slate-400 mt-1">
-              {organization?.subscription_tier === "tier2"
-                ? "Tier 2 · Punch Pass Enabled"
-                : "Basic Plan"}
+            <p className="text-slate-400 mt-1 capitalize">
+              {tier === 'basic' && 'Basic Plan'}
+              {tier === 'community' && '⭐ Community · Punch Pass Enabled'}
+              {tier === 'plus' && '✨ Plus · All Features Unlocked'}
+              {tier === 'enterprise' && '👑 Enterprise'}
             </p>
           </div>
           <Button
@@ -344,6 +344,87 @@ export default function Dashboard() {
             icon={Calendar}
           />
         </div>
+
+        {/* Tier-Specific Widgets */}
+        {hasFeature('revenue_dashboard') && (
+          <div className="bg-gradient-to-br from-amber-500/10 to-amber-500/5 border border-amber-500/30 rounded-xl p-6">
+            <div className="flex items-start justify-between gap-4">
+              <div className="flex-1">
+                <div className="flex items-center gap-2 mb-2">
+                  <DollarSign className="h-5 w-5 text-amber-500" />
+                  <h3 className="text-lg font-bold text-slate-100">Punch Pass Earnings</h3>
+                </div>
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mt-4">
+                  <div>
+                    <p className="text-sm text-slate-400">This Month</p>
+                    <p className="text-2xl font-bold text-amber-500">$1,240</p>
+                  </div>
+                  <div>
+                    <p className="text-sm text-slate-400">Your Share (85%)</p>
+                    <p className="text-2xl font-bold text-slate-100">$1,054</p>
+                  </div>
+                  <div>
+                    <p className="text-sm text-slate-400">Next Payout</p>
+                    <p className="text-sm font-medium text-emerald-500">Jan 24, 2026</p>
+                  </div>
+                </div>
+              </div>
+              <Link to={createPageUrl('RevenueDashboard')}>
+                <Button className="bg-amber-500 hover:bg-amber-400 text-black">
+                  View Revenue
+                  <ArrowUpRight className="h-4 w-4 ml-2" />
+                </Button>
+              </Link>
+            </div>
+          </div>
+        )}
+
+        {hasFeature('analytics') && (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="bg-slate-900 border border-slate-800 rounded-xl p-6">
+              <div className="flex items-center gap-2 mb-4">
+                <Eye className="h-5 w-5 text-purple-500" />
+                <h3 className="text-lg font-bold text-slate-100">Event Analytics</h3>
+              </div>
+              <div className="space-y-3">
+                <div className="flex justify-between items-center">
+                  <span className="text-slate-400">Total Views</span>
+                  <span className="text-2xl font-bold text-slate-100">1,247</span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-slate-400">RSVP Rate</span>
+                  <span className="text-lg font-medium text-emerald-500">34.2%</span>
+                </div>
+              </div>
+              <Link to={createPageUrl('Analytics')} className="mt-4 block">
+                <Button variant="outline" className="w-full border-slate-700 text-slate-300 hover:bg-slate-800">
+                  View Full Analytics
+                </Button>
+              </Link>
+            </div>
+
+            <div className="bg-slate-900 border border-slate-800 rounded-xl p-6">
+              <div className="flex items-center gap-2 mb-4">
+                <TrendingUp className="h-5 w-5 text-blue-500" />
+                <h3 className="text-lg font-bold text-slate-100">Trending Events</h3>
+              </div>
+              <div className="space-y-2">
+                <div className="p-2 bg-slate-800/50 rounded-lg">
+                  <p className="text-sm font-medium text-slate-200">Sunday Market</p>
+                  <p className="text-xs text-slate-500">245 views • 42 RSVPs</p>
+                </div>
+                <div className="p-2 bg-slate-800/50 rounded-lg">
+                  <p className="text-sm font-medium text-slate-200">Art Workshop</p>
+                  <p className="text-xs text-slate-500">189 views • 28 RSVPs</p>
+                </div>
+                <div className="p-2 bg-slate-800/50 rounded-lg">
+                  <p className="text-sm font-medium text-slate-200">Yoga in Park</p>
+                  <p className="text-xs text-slate-500">156 views • 31 RSVPs</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Main Content Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -424,7 +505,7 @@ export default function Dashboard() {
         event={editingEvent}
         onSubmit={handleFormSubmit}
         isSubmitting={createMutation.isPending || updateMutation.isPending}
-        organizationTier={organization?.subscription_tier}
+        organizationTier={tier}
       />
 
       {/* Delete Confirmation Dialog */}
