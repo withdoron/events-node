@@ -67,13 +67,8 @@ export default function Layout({ children, currentPageName }) {
   ];
 
   const tierNavItems = [];
-  
-  // Community+ gets Revenue Dashboard
-  if (tier === 'community' || tier === 'plus' || tier === 'enterprise') {
-    tierNavItems.push({ name: "Revenue", page: "RevenueDashboard", icon: DollarSign });
-  }
-  
-  // Plus+ gets Analytics and Email Campaigns
+
+    // Plus+ gets Analytics and Email Campaigns
   if (tier === 'plus' || tier === 'enterprise') {
     tierNavItems.push({ name: "Analytics", page: "Analytics", icon: TrendingUp });
     tierNavItems.push({ name: "Campaigns", page: "EmailCampaigns", icon: Mail });
