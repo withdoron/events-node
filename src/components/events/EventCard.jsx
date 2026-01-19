@@ -40,16 +40,24 @@ export default function EventCard({ event, onClick, showRsvp = false }) {
             <Calendar className="h-12 w-12 text-slate-600" />
           </div>
         )}
-        {!event.is_free && (
-          <div className="absolute top-3 right-3 bg-amber-500 text-black px-3 py-1 rounded-full text-sm font-bold">
-            ${event.price}
-          </div>
-        )}
-        {event.is_free && (
-          <div className="absolute top-3 right-3 bg-green-500 text-black px-3 py-1 rounded-full text-sm font-bold">
-            Free
-          </div>
-        )}
+        {/* Price Badge */}
+        <div className="absolute top-3 right-3 flex flex-col gap-2">
+          {event.punch_pass_eligible && (
+            <div className="bg-amber-500 text-black px-3 py-1 rounded-full text-xs font-bold shadow-lg">
+              {event.punch_cost || 1} {event.punch_cost === 1 ? 'Punch' : 'Punches'}
+            </div>
+          )}
+          {!event.is_free && (
+            <div className="bg-amber-500 text-black px-3 py-1 rounded-full text-sm font-bold shadow-lg">
+              ${event.price}
+            </div>
+          )}
+          {event.is_free && !event.punch_pass_eligible && (
+            <div className="bg-green-500 text-black px-3 py-1 rounded-full text-sm font-bold shadow-lg">
+              Free
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Content */}

@@ -121,6 +121,7 @@ export default function EventFormV2({
     accepts_rsvps: true,
     additional_notes: "",
     punch_pass_eligible: false,
+    punch_cost: 1,
     status: "draft",
   });
 
@@ -202,6 +203,7 @@ export default function EventFormV2({
         accepts_rsvps: event.accepts_rsvps ?? true,
         additional_notes: event.additional_notes || "",
         punch_pass_eligible: event.punch_pass_eligible || false,
+        punch_cost: event.punch_cost || 1,
         status: event.status || "draft",
       });
     } else {
@@ -239,6 +241,11 @@ export default function EventFormV2({
     }
     if (formData.is_virtual && !formData.virtual_url.trim()) {
       newErrors.virtual_url = "Virtual meeting link is required";
+    }
+
+    // Punch Pass events cannot be free
+    if (formData.punch_pass_eligible && formData.pricing_type === "free") {
+      newErrors.pricing_type = "Punch Pass events cannot be free. Please select a pricing option.";
     }
 
     setErrors(newErrors);
@@ -339,7 +346,8 @@ export default function EventFormV2({
       accessibility_features: formData.accessibility_features,
       accepts_rsvps: formData.accepts_rsvps,
       additional_notes: formData.additional_notes.trim() || null,
-      punch_pass_eligible: organizationTier === "tier2" ? formData.punch_pass_eligible : false,
+      punch_pass_eligible: formData.punch_pass_eligible,
+      punch_cost: formData.punch_pass_eligible ? formData.punch_cost : null,
       status: asDraft ? "draft" : "published",
     };
 
@@ -802,17 +810,18 @@ export default function EventFormV2({
               <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
                 {["free", "single_price", "multiple_tickets", "pay_what_you_wish"].map((type) => {
                   const isLocked = type === "multiple_tickets" && !hasFeature('multiple_tickets');
+                  const isDisabled = isLocked || (type === "free" && formData.punch_pass_eligible);
                   return (
                     <button
                       key={type}
                       type="button"
-                      onClick={() => !isLocked && setFormData({ ...formData, pricing_type: type })}
-                      disabled={isLocked}
+                      onClick={() => !isDisabled && setFormData({ ...formData, pricing_type: type })}
+                      disabled={isDisabled}
                       className={cn(
                         "px-3 py-2 rounded-lg text-sm font-medium transition-all relative",
                         formData.pricing_type === type
                           ? "bg-amber-500 text-black"
-                          : isLocked
+                          : isDisabled
                           ? "bg-slate-800/50 text-slate-500 border border-slate-700 cursor-not-allowed"
                           : "bg-slate-800 text-slate-300 border border-slate-700 hover:border-amber-500/50"
                       )}
@@ -842,6 +851,13 @@ export default function EventFormV2({
                   </button>
                 </p>
               )}
+              {formData.punch_pass_eligible && (
+                <p className="text-xs text-amber-400">
+                  <AlertCircle className="h-3 w-3 inline mr-1" />
+                  Punch Pass events cannot be free
+                </p>
+              )}
+              {errors.pricing_type && <p className="text-red-400 text-sm">{errors.pricing_type}</p>}
             </div>
 
             {/* Single Price */}
@@ -942,7 +958,14 @@ export default function EventFormV2({
                   <Checkbox
                     id="punch_pass"
                     checked={formData.punch_pass_eligible}
-                    onCheckedChange={(checked) => setFormData({ ...formData, punch_pass_eligible: checked })}
+                    onCheckedChange={(checked) => {
+                      const updates = { punch_pass_eligible: checked };
+                      // If enabling punch pass and pricing is free, change to single_price
+                      if (checked && formData.pricing_type === "free") {
+                        updates.pricing_type = "single_price";
+                      }
+                      setFormData({ ...formData, ...updates });
+                    }}
                   />
                   <div className="flex-1">
                     <Label htmlFor="punch_pass" className="text-amber-500 font-medium cursor-pointer">
