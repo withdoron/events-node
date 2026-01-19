@@ -48,7 +48,7 @@ Deno.serve(async (req) => {
         'Authorization': `Bearer ${LOCAL_LANE_API_KEY}`,
       },
       body: JSON.stringify({ 
-        action: 'check_in',
+        action: 'validate_punch_pass',
         user_email: memberEmail,
         pin: memberPin,
       }),
