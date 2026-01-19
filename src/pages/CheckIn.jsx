@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Search, CheckCircle2, XCircle, UserCheck, Ticket, Lock } from "lucide-react";
+import { Search, CheckCircle2, XCircle, UserCheck, Ticket, Lock, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
@@ -18,6 +18,8 @@ export default function CheckIn() {
   const [pin, setPin] = useState("");
   const [isValidating, setIsValidating] = useState(false);
   const [validationResult, setValidationResult] = useState(null);
+  const [members, setMembers] = useState([]);
+  const [isSearching, setIsSearching] = useState(false);
 
   // Fetch all events
   const { data: events = [] } = useQuery({
@@ -25,27 +27,35 @@ export default function CheckIn() {
     queryFn: () => base44.entities.Event.list('-start_date', 100),
   });
 
-  // Fetch all users with punch pass
-  const { data: users = [] } = useQuery({
-    queryKey: ['users-with-punch-pass'],
-    queryFn: () => base44.entities.User.list(),
-  });
+  // Search members from Hub API
+  useEffect(() => {
+    const searchMembers = async () => {
+      if (!searchQuery || searchQuery.length < 2) {
+        setMembers([]);
+        return;
+      }
 
-  // Filter users by search query
-  const filteredUsers = users.filter(user => {
-    if (!searchQuery) return false;
-    const query = searchQuery.toLowerCase();
-    return (
-      user.full_name?.toLowerCase().includes(query) ||
-      user.email?.toLowerCase().includes(query)
-    );
-  });
+      setIsSearching(true);
+      try {
+        const response = await base44.functions.invoke('searchHubMember', { query: searchQuery });
+        setMembers(response.data.members || []);
+      } catch (error) {
+        toast.error('Failed to search members');
+        setMembers([]);
+      } finally {
+        setIsSearching(false);
+      }
+    };
+
+    const timer = setTimeout(searchMembers, 300);
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
 
   const selectedEvent = events.find(e => e.id === selectedEventId);
 
   const handleUserSelect = (user) => {
     setSelectedUser(user);
-    setSearchQuery(user.full_name);
+    setSearchQuery(user.name);
     setPin("");
     setValidationResult(null);
   };
@@ -63,17 +73,20 @@ export default function CheckIn() {
 
     setIsValidating(true);
     try {
-      const result = await base44.functions.invoke('validatePunchPass', {
-        user_id: selectedUser.id,
-        pin: pin,
-        event_id: selectedEventId,
-        event_name: selectedEvent.title
+      const result = await base44.functions.invoke('checkInWithPunchPass', {
+        memberId: selectedUser.id,
+        memberPin: pin,
+        eventId: selectedEventId,
+        punchCost: selectedEvent.punch_cost || 1
       });
 
-      setValidationResult(result.data);
-      
       if (result.data.success) {
-        toast.success(`✅ ${selectedUser.full_name} checked in!`);
+        setValidationResult({ 
+          success: true, 
+          punches_remaining: result.data.newBalance,
+          message: result.data.message
+        });
+        toast.success(`✅ ${selectedUser.name} checked in!`);
         // Reset for next check-in
         setTimeout(() => {
           setSelectedUser(null);
@@ -82,11 +95,13 @@ export default function CheckIn() {
           setValidationResult(null);
         }, 3000);
       } else {
-        toast.error(result.data.message || "Validation failed");
+        setValidationResult({ success: false, message: result.data.error });
+        toast.error(result.data.error || "Check-in failed");
       }
     } catch (error) {
-      toast.error("Failed to validate punch pass: " + error.message);
-      setValidationResult({ success: false, message: error.message });
+      const errorMsg = error.response?.data?.error || error.message || "Check-in failed";
+      toast.error(errorMsg);
+      setValidationResult({ success: false, message: errorMsg });
     } finally {
       setIsValidating(false);
     }
@@ -181,23 +196,37 @@ export default function CheckIn() {
                 </div>
 
                 {/* Search Results */}
-                {searchQuery && !selectedUser && filteredUsers.length > 0 && (
+                {isSearching && (
+                  <div className="mt-2 flex items-center justify-center py-4 bg-slate-800 border border-slate-700 rounded-lg">
+                    <Loader2 className="h-5 w-5 animate-spin text-amber-500 mr-2" />
+                    <span className="text-slate-400">Searching...</span>
+                  </div>
+                )}
+                
+                {!isSearching && searchQuery && !selectedUser && members.length > 0 && (
                   <div className="mt-2 bg-slate-800 border border-slate-700 rounded-lg divide-y divide-slate-700 max-h-64 overflow-y-auto">
-                    {filteredUsers.slice(0, 10).map((user) => (
+                    {members.map((member) => (
                       <button
-                        key={user.id}
-                        onClick={() => handleUserSelect(user)}
+                        key={member.id}
+                        onClick={() => handleUserSelect(member)}
                         className="w-full p-4 text-left hover:bg-slate-700/50 transition-colors"
                       >
-                        <p className="font-medium text-slate-100">{user.full_name}</p>
-                        <p className="text-sm text-slate-400">{user.email}</p>
+                        <p className="font-medium text-slate-100">{member.name}</p>
+                        <p className="text-sm text-slate-400">{member.email}</p>
+                        <Badge className="mt-1 bg-amber-500/10 text-amber-500 border-amber-500/30 text-xs">
+                          {member.punch_balance} punches
+                        </Badge>
                       </button>
                     ))}
                   </div>
                 )}
 
-                {searchQuery && !selectedUser && filteredUsers.length === 0 && (
-                  <p className="text-sm text-slate-500 mt-2">No users found</p>
+                {!isSearching && searchQuery.length >= 2 && !selectedUser && members.length === 0 && (
+                  <p className="text-sm text-slate-500 mt-2">No members found</p>
+                )}
+                
+                {searchQuery.length > 0 && searchQuery.length < 2 && (
+                  <p className="text-sm text-slate-500 mt-2">Type at least 2 characters to search</p>
                 )}
               </div>
 
@@ -206,8 +235,11 @@ export default function CheckIn() {
                 <div className="space-y-4 p-4 bg-slate-800/50 rounded-lg border border-slate-700">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="font-semibold text-slate-100 text-lg">{selectedUser.full_name}</p>
+                      <p className="font-semibold text-slate-100 text-lg">{selectedUser.name}</p>
                       <p className="text-sm text-slate-400">{selectedUser.email}</p>
+                      <Badge className="mt-1 bg-amber-500/10 text-amber-500 border-amber-500/30">
+                        Balance: {selectedUser.punch_balance} punches
+                      </Badge>
                     </div>
                     <Badge className="bg-amber-500/10 text-amber-500 border-amber-500/30">
                       Selected
@@ -258,7 +290,7 @@ export default function CheckIn() {
                       <CheckCircle2 className="h-16 w-16 text-emerald-500 mx-auto" />
                       <div>
                         <h3 className="text-2xl font-bold text-emerald-500">Check-In Successful!</h3>
-                        <p className="text-slate-300 mt-2">{selectedUser.full_name}</p>
+                        <p className="text-slate-300 mt-2">{selectedUser.name}</p>
                       </div>
                       {validationResult.punches_remaining !== undefined && (
                         <div className="pt-3 border-t border-emerald-500/30">
