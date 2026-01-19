@@ -35,7 +35,7 @@ Deno.serve(async (req) => {
     }
 
     // Call Hub API to validate PIN, check balance, and deduct punch
-    const response = await fetch('https://locallane.app/functions/checkInWithPunchPass', {
+    const response = await fetch('https://locallane.app/functions/validatePunchPass', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
