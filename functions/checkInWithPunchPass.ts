@@ -35,6 +35,15 @@ Deno.serve(async (req) => {
     }
 
     // Call Hub API to validate PIN, check balance, and deduct punch
+    console.log('Calling Hub validatePunchPass with:', {
+      member_id: memberId,
+      pin: memberPin,
+      spoke_id: SPOKE_ID,
+      event_id: eventId,
+      event_title: event.title,
+      punch_cost: punchCost,
+    });
+
     const response = await fetch('https://locallane.app/functions/validatePunchPass', {
       method: 'POST',
       headers: {
@@ -51,16 +60,19 @@ Deno.serve(async (req) => {
       }),
     });
 
+    console.log('Hub response status:', response.status);
+
+    const responseData = await response.json();
+    console.log('Hub response data:', responseData);
+
     if (!response.ok) {
-      const errorData = await response.json();
-      console.log('Hub check-in error response:', errorData);
       return Response.json({ 
-        error: errorData.error || 'Check-in failed',
-        details: errorData.details || 'Unknown error'
+        error: responseData.error || 'Check-in failed',
+        details: responseData.details || 'Unknown error'
       }, { status: response.status });
     }
 
-    const result = await response.json();
+    const result = responseData;
 
     return Response.json({ 
       success: true,
