@@ -36,6 +36,7 @@ Deno.serve(async (req) => {
 
     // Call Hub API to validate PIN, check balance, and deduct punch
     console.log('Calling Hub validatePunchPass with:', {
+      action: 'check_in',
       user_email: memberEmail,
       pin: memberPin,
     });
@@ -47,6 +48,7 @@ Deno.serve(async (req) => {
         'Authorization': `Bearer ${LOCAL_LANE_API_KEY}`,
       },
       body: JSON.stringify({ 
+        action: 'check_in',
         user_email: memberEmail,
         pin: memberPin,
       }),
