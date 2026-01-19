@@ -35,11 +35,11 @@ Deno.serve(async (req) => {
     }
 
     // Call Hub API to validate PIN, check balance, and deduct punch
-    const response = await fetch('https://preview--local-connect-c9b011d3.base44.app/functions/checkInWithPunchPass', {
+    const response = await fetch('https://locallane.app/functions/checkInWithPunchPass', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${LOCAL_LANE_API_KEY}`,
+        'x-spoke-api-key': LOCAL_LANE_API_KEY,
       },
       body: JSON.stringify({ 
         member_id: memberId,
