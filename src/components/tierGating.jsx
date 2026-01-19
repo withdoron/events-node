@@ -104,3 +104,25 @@ export function getTierPrice(tier) {
   };
   return prices[tier] || 'N/A';
 }
+
+export function checkFeatureAccess(tier, featureName) {
+  if (!tier || !featureName) return false;
+  
+  const featureMap = {
+    'punch_pass': ['community', 'plus', 'enterprise'],
+    'recurring': ['community', 'plus', 'enterprise'],
+    'multiple_tickets': ['community', 'plus', 'enterprise'],
+    'revenue_dashboard': ['community', 'plus', 'enterprise'],
+    'network_membership': ['community', 'plus', 'enterprise'],
+    'accessibility_features': ['community', 'plus', 'enterprise'],
+    'analytics': ['plus', 'enterprise'],
+    'email_campaigns': ['plus', 'enterprise'],
+    'waitlist': ['plus', 'enterprise'],
+    'event_templates': ['plus', 'enterprise'],
+    'custom_tags': ['plus', 'enterprise'],
+    'api_access': ['plus', 'enterprise'],
+    'custom_branding': ['plus', 'enterprise'],
+  };
+  
+  return featureMap[featureName]?.includes(tier) || false;
+}
