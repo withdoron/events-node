@@ -212,7 +212,12 @@ export default function Settings() {
                   return (
                     <button
                       key={key}
-                      onClick={() => handleTierOverride(key)}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        console.log('Button clicked for tier:', key);
+                        handleTierOverride(key);
+                      }}
                       disabled={updateMutation.isPending}
                       className={cn(
                         "p-3 rounded-lg border-2 transition-all text-left cursor-pointer hover:scale-105",
