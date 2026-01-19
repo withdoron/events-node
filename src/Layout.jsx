@@ -69,16 +69,15 @@ export default function Layout({ children, currentPageName }) {
   const tierNavItems = [];
 
     // Plus+ gets Analytics and Email Campaigns
-  if (tier === 'plus' || tier === 'enterprise') {
-    tierNavItems.push({ name: "Analytics", page: "Analytics", icon: TrendingUp });
-    tierNavItems.push({ name: "Campaigns", page: "EmailCampaigns", icon: Mail });
-  }
+    if (tier === 'plus' || tier === 'enterprise') {
+      tierNavItems.push({ name: "Analytics", page: "Analytics", icon: TrendingUp });
+      tierNavItems.push({ name: "Campaigns", page: "EmailCampaigns", icon: Mail });
+    }
 
-  const adminNavItems = [
-    ...baseNavItems,
-    ...tierNavItems,
-    { name: "Settings", page: "Settings", icon: Settings },
-  ];
+    const adminNavItems = [
+      ...baseNavItems,
+      ...tierNavItems,
+    ];
 
   // Public navigation items
   const publicNavItems = [
