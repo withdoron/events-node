@@ -110,10 +110,18 @@ export default function Settings() {
 
   const updateMutation = useMutation({
     mutationFn: (data) => base44.entities.Organization.update(organization.id, data),
-    onSuccess: () => {
+    onSuccess: (updatedOrg, variables) => {
       queryClient.invalidateQueries({ queryKey: ['organizations'] });
-      toast.success("Organization updated successfully");
-      setIsEditing(false);
+      
+      // Check if this was a tier override
+      if (variables.subscription_tier) {
+        toast.success(`🎉 Dev Mode: Switched to ${TIER_CONFIG[variables.subscription_tier].name} tier!`);
+        // Force page reload to refresh navigation
+        setTimeout(() => window.location.reload(), 500);
+      } else {
+        toast.success("Organization updated successfully");
+        setIsEditing(false);
+      }
     },
     onError: () => {
       toast.error("Failed to update organization");
@@ -139,7 +147,6 @@ export default function Settings() {
 
   const handleTierOverride = (tier) => {
     updateMutation.mutate({ subscription_tier: tier });
-    toast.success(`🎉 Dev Mode: Switched to ${TIER_CONFIG[tier].name} tier!`);
   };
 
   if (isLoading) {
