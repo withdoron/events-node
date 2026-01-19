@@ -37,7 +37,7 @@ Deno.serve(async (req) => {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${LOCAL_LANE_API_KEY}`,
+        'x-spoke-api-key': LOCAL_LANE_API_KEY,
       },
       body: JSON.stringify({ 
         query,
