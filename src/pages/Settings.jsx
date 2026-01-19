@@ -109,8 +109,15 @@ export default function Settings() {
   }, [organization]);
 
   const updateMutation = useMutation({
-    mutationFn: (data) => base44.entities.Organization.update(organization.id, data),
+    mutationFn: (data) => {
+      if (!organization?.id) {
+        throw new Error('Organization ID not found');
+      }
+      console.log('Mutation running with data:', data, 'for org:', organization.id);
+      return base44.entities.Organization.update(organization.id, data);
+    },
     onSuccess: (updatedOrg, variables) => {
+      console.log('Update successful:', updatedOrg, variables);
       queryClient.invalidateQueries({ queryKey: ['organizations'] });
       
       // Check if this was a tier override
@@ -123,8 +130,9 @@ export default function Settings() {
         setIsEditing(false);
       }
     },
-    onError: () => {
-      toast.error("Failed to update organization");
+    onError: (error) => {
+      console.error('Update failed:', error);
+      toast.error("Failed to update organization: " + error.message);
     }
   });
 
@@ -145,7 +153,13 @@ export default function Settings() {
     updateMutation.mutate(formData);
   };
 
-  const handleTierOverride = (tier) => {
+  const handleTierOverride = async (tier) => {
+    if (!organization?.id) {
+      toast.error("Organization not found");
+      return;
+    }
+    
+    console.log('Updating tier to:', tier, 'for org:', organization.id);
     updateMutation.mutate({ subscription_tier: tier });
   };
 
