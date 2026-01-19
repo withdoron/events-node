@@ -4,7 +4,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useOrganizationTier } from "../components/hooks/useOrganizationTier";
 import { createPageUrl } from "@/utils";
 import { Link } from "react-router-dom";
-import { Plus, Calendar, Users, TrendingUp, AlertCircle, RefreshCw, Search, Filter, DollarSign, Eye, ArrowUpRight } from "lucide-react";
+import { Plus, Calendar, Users, TrendingUp, AlertCircle, RefreshCw, Search, Filter, DollarSign, Eye, ArrowUpRight, Settings } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -378,6 +378,26 @@ export default function Dashboard() {
             </div>
           </div>
         )}
+
+        {/* Settings Tile */}
+        <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 hover:border-slate-700 transition-colors">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="p-2 bg-slate-800 rounded-lg">
+                <Settings className="h-5 w-5 text-slate-300" />
+              </div>
+              <div>
+                <h3 className="text-lg font-bold text-slate-100">Organization Settings</h3>
+                <p className="text-sm text-slate-400">Manage your profile and preferences</p>
+              </div>
+            </div>
+            <Link to={createPageUrl('Settings')}>
+              <Button variant="outline" className="border-slate-700 text-slate-300 hover:bg-slate-800">
+                Open
+              </Button>
+            </Link>
+          </div>
+        </div>
 
         {hasFeature('analytics') && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
