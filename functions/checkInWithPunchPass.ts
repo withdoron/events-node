@@ -35,28 +35,44 @@ Deno.serve(async (req) => {
     }
 
     // Call Hub API to validate PIN, check balance, and deduct punch
-    console.log('Calling Hub validatePunchPass with:', {
-      action: 'check_in',
+    const requestPayload = {
+      action: 'validate_punch_pass',
       user_email: memberEmail,
       pin: memberPin,
-    });
+    };
+    console.log('Calling Hub validatePunchPass with:', requestPayload);
 
-    const response = await fetch('https://locallane.app/functions/validatePunchPass', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${LOCAL_LANE_API_KEY}`,
-      },
-      body: JSON.stringify({ 
-        action: 'validate_punch_pass',
-        user_email: memberEmail,
-        pin: memberPin,
-      }),
-    });
+    let response;
+    try {
+      response = await fetch('https://locallane.app/functions/validatePunchPass', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${LOCAL_LANE_API_KEY}`,
+        },
+        body: JSON.stringify(requestPayload),
+      });
+      console.log('Hub response status:', response.status);
+    } catch (fetchError) {
+      console.log('Fetch error:', fetchError.message);
+      return Response.json({ 
+        error: 'Failed to reach Hub API',
+        details: fetchError.message
+      }, { status: 500 });
+    }
 
-    console.log('Hub response status:', response.status);
-
-    const responseData = await response.json();
+    let responseData;
+    try {
+      responseData = await response.json();
+    } catch (parseError) {
+      console.log('Failed to parse response:', parseError.message);
+      const text = await response.text();
+      console.log('Raw response text:', text);
+      return Response.json({ 
+        error: 'Invalid response from Hub API',
+        details: text
+      }, { status: 500 });
+    }
     console.log('Hub response data:', responseData);
 
     if (!response.ok) {
