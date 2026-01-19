@@ -83,6 +83,7 @@ const TIER_CONFIG = {
 export default function Settings() {
   const [isEditing, setIsEditing] = useState(false);
   const [formData, setFormData] = useState({});
+  const [showDevOverride, setShowDevOverride] = useState(false);
   const queryClient = useQueryClient();
 
   const { data: organizations = [], isLoading } = useQuery({
@@ -136,6 +137,11 @@ export default function Settings() {
     updateMutation.mutate(formData);
   };
 
+  const handleTierOverride = (tier) => {
+    updateMutation.mutate({ subscription_tier: tier });
+    toast.success(`🎉 Dev Mode: Switched to ${TIER_CONFIG[tier].name} tier!`);
+  };
+
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-slate-950">
@@ -153,10 +159,67 @@ export default function Settings() {
     <div className="min-h-screen bg-slate-950 py-8 px-4">
       <div className="max-w-5xl mx-auto space-y-6">
         {/* Header */}
-        <div>
-          <h1 className="text-3xl font-bold text-slate-100">Settings</h1>
-          <p className="text-slate-400 mt-1">Manage your organization profile and subscription</p>
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl font-bold text-slate-100">Settings</h1>
+            <p className="text-slate-400 mt-1">Manage your organization profile and subscription</p>
+          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setShowDevOverride(!showDevOverride)}
+            className="border-purple-500/30 text-purple-400 hover:bg-purple-500/10"
+          >
+            🛠️ Dev Mode
+          </Button>
         </div>
+
+        {/* Dev Tier Override */}
+        {showDevOverride && (
+          <Card className="bg-purple-500/10 border-purple-500/30">
+            <CardHeader>
+              <CardTitle className="text-purple-400 text-lg">🛠️ Developer Tier Override</CardTitle>
+              <CardDescription className="text-purple-300/70">
+                Temporarily switch tiers to test features during development
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+                {Object.entries(TIER_CONFIG).map(([key, config]) => {
+                  const Icon = config.icon;
+                  const isCurrent = currentTier === key;
+                  return (
+                    <button
+                      key={key}
+                      onClick={() => handleTierOverride(key)}
+                      disabled={isCurrent}
+                      className={cn(
+                        "p-3 rounded-lg border-2 transition-all text-left",
+                        isCurrent
+                          ? "border-purple-500 bg-purple-500/20"
+                          : "border-slate-700 hover:border-purple-500/50 hover:bg-slate-800"
+                      )}
+                    >
+                      <div className="flex items-center gap-2 mb-1">
+                        <Icon className="h-4 w-4 text-purple-400" />
+                        <span className="font-semibold text-slate-200 text-sm">
+                          {config.name}
+                        </span>
+                      </div>
+                      <p className="text-xs text-slate-500">{config.price}</p>
+                      {isCurrent && (
+                        <Badge className="mt-2 bg-purple-500 text-white text-xs">Current</Badge>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="text-xs text-purple-300/60 mt-3">
+                ⚠️ This change is saved to the database. Navigation and features will update immediately.
+              </p>
+            </CardContent>
+          </Card>
+        )}
 
         {/* Subscription Status */}
         <Card className="bg-slate-900 border-slate-800">
