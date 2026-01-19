@@ -33,7 +33,7 @@ Deno.serve(async (req) => {
     });
 
     // Call Hub API to search for members
-    const response = await fetch('https://locallane.app/functions/searchMember', {
+    const response = await fetch('https://locallane.app/functions/searchHubMember', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
