@@ -25,6 +25,13 @@ Deno.serve(async (req) => {
       }, { status: 500 });
     }
 
+    // Debug logging
+    console.log('Calling Hub API with:', {
+      spoke_id: SPOKE_ID,
+      api_key_prefix: LOCAL_LANE_API_KEY.substring(0, 10) + '...',
+      query
+    });
+
     // Call Hub API to search for members
     const response = await fetch('https://preview--local-connect-c9b011d3.base44.app/functions/searchMember', {
       method: 'POST',
@@ -37,6 +44,8 @@ Deno.serve(async (req) => {
         spoke_id: SPOKE_ID 
       }),
     });
+    
+    console.log('Hub API response status:', response.status);
 
     if (!response.ok) {
       const errorData = await response.text();
