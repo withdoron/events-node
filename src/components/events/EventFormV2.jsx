@@ -561,7 +561,7 @@ export default function EventFormV2({
                       name="duration-mode"
                       checked={durationMode === "fixed"}
                       onChange={() => setDurationMode("fixed")}
-                      className="w-5 h-5 text-amber-500 focus:ring-2 focus:ring-amber-500 border-2 border-slate-600 checked:border-amber-500"
+                      className="w-5 h-5 rounded-full text-amber-500 focus:ring-2 focus:ring-amber-500 border-2 border-slate-600 checked:border-amber-500"
                       style={{
                         accentColor: '#F5A623'
                       }}
@@ -624,7 +624,7 @@ export default function EventFormV2({
                           setEndTime(format(end, "HH:mm"));
                         }
                       }}
-                      className="w-5 h-5 text-amber-500 focus:ring-2 focus:ring-amber-500 border-2 border-slate-600 checked:border-amber-500"
+                      className="w-5 h-5 rounded-full text-amber-500 focus:ring-2 focus:ring-amber-500 border-2 border-slate-600 checked:border-amber-500"
                       style={{
                         accentColor: '#F5A623'
                       }}
