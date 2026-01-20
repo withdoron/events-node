@@ -549,9 +549,8 @@ export default function EventFormV2({
             </div>
 
             {/* Duration */}
-            {!formData.is_all_day && (
-              <div className="space-y-4">
-                <Label className="text-slate-200">How long is the event?</Label>
+            <div className="space-y-4">
+              <Label className="text-slate-200">How long is the event?</Label>
                 
                 {/* Radio Button 1: Fixed Duration */}
                 <div className="space-y-3">
@@ -812,7 +811,7 @@ export default function EventFormV2({
                   </div>
                 )}
               </div>
-            )}
+            </div>
 
             {/* Location Options */}
             <div className="space-y-4">
