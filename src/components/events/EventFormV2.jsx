@@ -569,16 +569,30 @@ export default function EventFormV2({
                   
                   {durationMode === "fixed" && (
                     <div className="flex flex-wrap gap-2 pl-7">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setFormData({ ...formData, is_all_day: true });
+                        }}
+                        className={cn(
+                          "px-4 py-2 rounded-lg text-sm font-medium transition-all",
+                          formData.is_all_day
+                            ? "bg-amber-500 text-black"
+                            : "bg-slate-800 text-slate-300 border border-slate-700 hover:border-amber-500"
+                        )}
+                      >
+                        All Day
+                      </button>
                       {DURATION_PRESETS.map((preset) => (
                         <button
                           key={preset.label}
                           type="button"
                           onClick={() => {
-                            setFormData({ ...formData, duration_minutes: preset.minutes });
+                            setFormData({ ...formData, duration_minutes: preset.minutes, is_all_day: false });
                           }}
                           className={cn(
                             "px-4 py-2 rounded-lg text-sm font-medium transition-all",
-                            formData.duration_minutes === preset.minutes
+                            !formData.is_all_day && formData.duration_minutes === preset.minutes
                               ? "bg-amber-500 text-black"
                               : "bg-slate-800 text-slate-300 border border-slate-700 hover:border-amber-500"
                           )}
@@ -671,26 +685,11 @@ export default function EventFormV2({
                 </div>
 
                 {/* Event run time - always visible */}
-                {formData.start_time && (
+                {formData.start_time && !formData.is_all_day && (
                   <p className="text-sm text-slate-400 pt-2">
                     {getEventRunTime()}
                   </p>
                 )}
-
-                {/* All-Day Toggle */}
-                <button
-                  type="button"
-                  onClick={() => setFormData({ ...formData, is_all_day: !formData.is_all_day })}
-                  className={cn(
-                    "flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all border w-full justify-start",
-                    formData.is_all_day
-                      ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30"
-                      : "bg-slate-800 text-slate-300 border-slate-700 hover:border-amber-500/50"
-                  )}
-                >
-                  {formData.is_all_day && <CheckCircle2 className="h-4 w-4" />}
-                  <span>This is an all-day event</span>
-                </button>
 
                 {/* This event repeats - moved here */}
                 {hasFeature('recurring') ? (
