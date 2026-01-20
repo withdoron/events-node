@@ -517,21 +517,6 @@ export default function EventFormV2({
                 {errors.start_date && <p className="text-red-400 text-sm">{errors.start_date}</p>}
               </div>
 
-              {/* All-Day Toggle */}
-              <button
-                type="button"
-                onClick={() => setFormData({ ...formData, is_all_day: !formData.is_all_day })}
-                className={cn(
-                  "flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all border",
-                  formData.is_all_day
-                    ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30"
-                    : "bg-slate-800 text-slate-300 border-slate-700 hover:border-amber-500/50"
-                )}
-              >
-                {formData.is_all_day && <CheckCircle2 className="h-4 w-4" />}
-                <span>This is an all-day event</span>
-              </button>
-
               {/* Virtual Event Toggle */}
               <button
                 type="button"
@@ -691,6 +676,21 @@ export default function EventFormV2({
                     {getEventRunTime()}
                   </p>
                 )}
+
+                {/* All-Day Toggle */}
+                <button
+                  type="button"
+                  onClick={() => setFormData({ ...formData, is_all_day: !formData.is_all_day })}
+                  className={cn(
+                    "flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all border w-full justify-start",
+                    formData.is_all_day
+                      ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30"
+                      : "bg-slate-800 text-slate-300 border-slate-700 hover:border-amber-500/50"
+                  )}
+                >
+                  {formData.is_all_day && <CheckCircle2 className="h-4 w-4" />}
+                  <span>This is an all-day event</span>
+                </button>
 
                 {/* This event repeats - moved here */}
                 {hasFeature('recurring') ? (
