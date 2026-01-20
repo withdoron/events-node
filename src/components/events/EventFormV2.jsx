@@ -485,7 +485,7 @@ export default function EventFormV2({
             </div>
 
             {/* Date & Time */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-4">
               <div className="space-y-2">
                 <Label className="text-slate-200">
                   Start Date <span className="text-red-400">*</span>
@@ -517,6 +517,37 @@ export default function EventFormV2({
                 {errors.start_date && <p className="text-red-400 text-sm">{errors.start_date}</p>}
               </div>
 
+              {/* All-Day Toggle */}
+              <button
+                type="button"
+                onClick={() => setFormData({ ...formData, is_all_day: !formData.is_all_day })}
+                className={cn(
+                  "flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all border",
+                  formData.is_all_day
+                    ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30"
+                    : "bg-slate-800 text-slate-300 border-slate-700 hover:border-amber-500/50"
+                )}
+              >
+                {formData.is_all_day && <CheckCircle2 className="h-4 w-4" />}
+                <span>This is an all-day event</span>
+              </button>
+
+              {/* Virtual Event Toggle */}
+              <button
+                type="button"
+                onClick={() => setFormData({ ...formData, is_virtual: !formData.is_virtual })}
+                className={cn(
+                  "flex items-center gap-2 px-4 py-3 rounded-lg text-sm font-medium transition-all border",
+                  formData.is_virtual
+                    ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30"
+                    : "bg-slate-800 text-slate-300 border-slate-700 hover:border-amber-500/50"
+                )}
+              >
+                {formData.is_virtual && <CheckCircle2 className="h-4 w-4" />}
+                <Video className="h-4 w-4" />
+                <span>Virtual/Online Event</span>
+              </button>
+
               {!formData.is_all_day && (
                 <div className="space-y-2">
                   <Label className="text-slate-200">Start Time</Label>
@@ -532,21 +563,6 @@ export default function EventFormV2({
                 </div>
               )}
             </div>
-
-            {/* All-Day Toggle */}
-            <button
-              type="button"
-              onClick={() => setFormData({ ...formData, is_all_day: !formData.is_all_day })}
-              className={cn(
-                "flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all border",
-                formData.is_all_day
-                  ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30"
-                  : "bg-slate-800 text-slate-300 border-slate-700 hover:border-amber-500/50"
-              )}
-            >
-              {formData.is_all_day && <CheckCircle2 className="h-4 w-4" />}
-              <span>This is an all-day event</span>
-            </button>
 
             {/* Duration */}
             {!formData.is_all_day && (
@@ -797,35 +813,19 @@ export default function EventFormV2({
 
             {/* Location Options */}
             <div className="space-y-4">
-              <div className="flex flex-wrap gap-3">
-                <button
-                  type="button"
-                  onClick={() => setFormData({ ...formData, is_virtual: !formData.is_virtual })}
-                  className={cn(
-                    "flex items-center gap-2 px-4 py-3 rounded-lg text-sm font-medium transition-all border",
-                    formData.is_virtual
-                      ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30"
-                      : "bg-slate-800 text-slate-300 border-slate-700 hover:border-amber-500/50"
-                  )}
-                >
-                  {formData.is_virtual && <CheckCircle2 className="h-4 w-4" />}
-                  <Video className="h-4 w-4" />
-                  <span>Virtual/Online Event</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setFormData({ ...formData, is_location_tbd: !formData.is_location_tbd })}
-                  className={cn(
-                    "flex items-center gap-2 px-4 py-3 rounded-lg text-sm font-medium transition-all border",
-                    formData.is_location_tbd
-                      ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30"
-                      : "bg-slate-800 text-slate-300 border-slate-700 hover:border-amber-500/50"
-                  )}
-                >
-                  {formData.is_location_tbd && <CheckCircle2 className="h-4 w-4" />}
-                  <span>Location TBD</span>
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => setFormData({ ...formData, is_location_tbd: !formData.is_location_tbd })}
+                className={cn(
+                  "flex items-center gap-2 px-4 py-3 rounded-lg text-sm font-medium transition-all border",
+                  formData.is_location_tbd
+                    ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30"
+                    : "bg-slate-800 text-slate-300 border-slate-700 hover:border-amber-500/50"
+                )}
+              >
+                {formData.is_location_tbd && <CheckCircle2 className="h-4 w-4" />}
+                <span>Location TBD</span>
+              </button>
 
               {formData.is_virtual ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
