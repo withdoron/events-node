@@ -15,6 +15,9 @@ export default function DeleteEventDialog({
   event,
   onConfirm,
   isDeleting,
+  title = "Delete Event",
+  description,
+  confirmText = "Delete Event"
 }) {
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
@@ -25,14 +28,18 @@ export default function DeleteEventDialog({
               <AlertTriangle className="h-6 w-6 text-red-400" />
             </div>
             <AlertDialogTitle className="text-xl text-slate-100">
-              Delete Event
+              {title}
             </AlertDialogTitle>
           </div>
           <AlertDialogDescription className="text-slate-400 pt-2">
-            Are you sure you want to delete{" "}
-            <span className="text-slate-200 font-medium">"{event?.title}"</span>?
-            <br /><br />
-            This will also remove it from Local Lane. This action cannot be undone.
+            {description || (
+              <>
+                Are you sure you want to delete{" "}
+                <span className="text-slate-200 font-medium">"{event?.title}"</span>?
+                <br /><br />
+                This will also remove it from Local Lane. This action cannot be undone.
+              </>
+            )}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter className="gap-3">
@@ -52,10 +59,10 @@ export default function DeleteEventDialog({
             {isDeleting ? (
               <>
                 <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                Deleting...
+                Processing...
               </>
             ) : (
-              "Delete Event"
+              confirmText
             )}
           </Button>
         </AlertDialogFooter>
