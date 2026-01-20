@@ -811,9 +811,6 @@ export default function EventFormV2({
                   </div>
                 )}
               </div>
-            </div>
-
-            {/* Duration - always visible */}
 
             {/* Location Options */}
             <div className="space-y-4">
