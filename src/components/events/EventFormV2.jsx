@@ -431,16 +431,16 @@ export default function EventFormV2({
     
     const startFormatted = format(start, "h:mm a");
     const endFormatted = format(end, "h:mm a");
-    const hours = Math.floor(duration / 60);
-    const mins = duration % 60;
+    const durationHours = Math.floor(duration / 60);
+    const durationMins = duration % 60;
     
     let durationText = "";
-    if (hours > 0 && mins > 0) {
-      durationText = `${hours} hr ${mins} min`;
-    } else if (hours > 0) {
-      durationText = `${hours} hr`;
+    if (durationHours > 0 && durationMins > 0) {
+      durationText = `${durationHours} hr ${durationMins} min`;
+    } else if (durationHours > 0) {
+      durationText = `${durationHours} hr`;
     } else {
-      durationText = `${mins} min`;
+      durationText = `${durationMins} min`;
     }
     
     return `Event runs ${startFormatted} – ${endFormatted} (${durationText})`;
