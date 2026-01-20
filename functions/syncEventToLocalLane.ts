@@ -75,6 +75,7 @@ Deno.serve(async (req) => {
       punch_pass_eligible: event.punch_pass_eligible || false,
       additional_notes: event.additional_notes,
       spoke_event_id: eventId,
+      status: event.status,
     };
 
     let response;
