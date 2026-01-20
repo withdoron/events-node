@@ -478,9 +478,9 @@ export default function EventFormV2({
                 onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                 placeholder="e.g., Summer Art Workshop"
                 maxLength={100}
-                className="bg-slate-800 border-slate-700 text-slate-100 placeholder:text-slate-500 focus:border-amber-500 hover:border-amber-500/50 transition-colors"
+                className="bg-slate-800 border-slate-700 text-slate-100 placeholder:text-slate-400 focus:border-amber-500 hover:border-amber-500/50 transition-colors"
               />
-              <p className="text-xs text-slate-500">{formData.title.length} / 100 characters</p>
+              <p className="text-xs text-slate-400">{formData.title.length} / 100 characters</p>
               {errors.title && <p className="text-red-400 text-sm">{errors.title}</p>}
             </div>
 
@@ -719,7 +719,7 @@ export default function EventFormV2({
                       </Label>
                       <Lock className="h-4 w-4 text-amber-500" />
                     </div>
-                    <p className="text-xs text-slate-500 mt-1 ml-7">
+                    <p className="text-xs text-slate-400 mt-1 ml-7">
                       Recurring events require Community tier or higher.{' '}
                       <button
                         type="button"
@@ -871,7 +871,7 @@ export default function EventFormV2({
                     onChange={(e) => setFormData({ ...formData, location: e.target.value })}
                     placeholder={formData.is_location_tbd ? "Location to be announced" : "e.g., 123 Main St, Austin, TX"}
                     disabled={formData.is_location_tbd}
-                    className="bg-slate-800 border-slate-700 text-slate-100 placeholder:text-slate-500 focus:border-amber-500 hover:border-amber-500/50 transition-colors"
+                    className="bg-slate-800 border-slate-700 text-slate-100 placeholder:text-slate-400 focus:border-amber-500 hover:border-amber-500/50 transition-colors"
                   />
                   {errors.location && <p className="text-red-400 text-sm">{errors.location}</p>}
                 </div>
@@ -896,7 +896,7 @@ export default function EventFormV2({
                 maxLength={2000}
                 className="bg-slate-800 border-slate-700 text-slate-100 placeholder:text-slate-500 focus:border-amber-500 hover:border-amber-500/50 transition-colors resize-none"
               />
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-400">
                 {formData.description.length} / 2000 characters
                 {formData.description.length < 100 && " • 100+ characters recommended"}
               </p>
@@ -906,7 +906,7 @@ export default function EventFormV2({
             {/* Images */}
             <div className="space-y-3">
               <Label className="text-slate-200">Event Images (Max 3)</Label>
-              <p className="text-xs text-slate-500">First image will be the hero image. Recommended: 1200×675px (16:9)</p>
+              <p className="text-xs text-slate-400">First image will be the hero image. Recommended: 1200×675px (16:9)</p>
               
               <div className="flex flex-wrap gap-4">
                 {formData.images.map((img, index) => (
@@ -927,8 +927,8 @@ export default function EventFormV2({
                 
                 {formData.images.length < 3 && (
                   <label className="w-32 h-32 border-2 border-dashed border-slate-700 rounded-lg flex flex-col items-center justify-center cursor-pointer hover:border-amber-500 transition-colors">
-                    <Upload className="h-6 w-6 text-slate-500" />
-                    <span className="text-xs text-slate-500 mt-1">Upload</span>
+                    <Upload className="h-6 w-6 text-slate-400" />
+                    <span className="text-xs text-slate-400 mt-1">Upload</span>
                     <input
                       type="file"
                       accept="image/*"
@@ -985,7 +985,7 @@ export default function EventFormV2({
                 })}
               </div>
               {!hasFeature('multiple_tickets') && (
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-400">
                   Multiple ticket types require Community tier.{' '}
                   <button
                     type="button"
@@ -1140,7 +1140,7 @@ export default function EventFormV2({
                         </button>
                       ))}
                     </div>
-                    <p className="text-xs text-slate-500 mt-2">
+                    <p className="text-xs text-slate-400 mt-2">
                       You earn 85% of punch value (${(formData.punch_cost || 1) * 0.85} per redemption)
                     </p>
                   </div>
@@ -1266,7 +1266,7 @@ export default function EventFormV2({
                 placeholder="e.g., 50"
                 className="bg-slate-800 border-slate-700 text-slate-100 focus:border-amber-500 hover:border-amber-500/50 transition-colors"
               />
-              <p className="text-xs text-slate-500">Leave blank for unlimited capacity</p>
+              <p className="text-xs text-slate-400">Leave blank for unlimited capacity</p>
             </div>
           </div>
 
@@ -1324,7 +1324,7 @@ export default function EventFormV2({
                 maxLength={500}
                 className="bg-slate-800 border-slate-700 text-slate-100 placeholder:text-slate-500 focus:border-amber-500 hover:border-amber-500/50 transition-colors resize-none"
               />
-              <p className="text-xs text-slate-500">{formData.additional_notes.length} / 500 characters</p>
+              <p className="text-xs text-slate-400">{formData.additional_notes.length} / 500 characters</p>
             </div>
           </div>
 
