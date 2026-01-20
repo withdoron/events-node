@@ -524,11 +524,10 @@ export default function EventFormV2({
                 className={cn(
                   "flex items-center gap-2 px-4 py-3 rounded-lg text-sm font-medium transition-all border",
                   formData.is_virtual
-                    ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30"
-                    : "bg-slate-800 text-slate-300 border-slate-700 hover:border-amber-500/50"
+                    ? "bg-amber-500 text-slate-900 border-amber-500"
+                    : "bg-slate-800 text-slate-300 border-slate-700 hover:border-amber-500/50 hover:bg-slate-700"
                 )}
               >
-                {formData.is_virtual && <CheckCircle2 className="h-4 w-4" />}
                 <Video className="h-4 w-4" />
                 <span>Virtual/Online Event</span>
               </button>
@@ -562,9 +561,12 @@ export default function EventFormV2({
                       name="duration-mode"
                       checked={durationMode === "fixed"}
                       onChange={() => setDurationMode("fixed")}
-                      className="w-4 h-4 text-amber-500 focus:ring-amber-500"
+                      className="w-5 h-5 text-amber-500 focus:ring-2 focus:ring-amber-500 border-2 border-slate-600 checked:border-amber-500"
+                      style={{
+                        accentColor: '#F5A623'
+                      }}
                     />
-                    <span className="text-slate-300 font-medium">Fixed Duration</span>
+                    <span className="text-slate-200 font-medium">Fixed Duration</span>
                   </label>
                   
                   {durationMode === "fixed" && (
@@ -622,9 +624,12 @@ export default function EventFormV2({
                           setEndTime(format(end, "HH:mm"));
                         }
                       }}
-                      className="w-4 h-4 text-amber-500 focus:ring-amber-500"
+                      className="w-5 h-5 text-amber-500 focus:ring-2 focus:ring-amber-500 border-2 border-slate-600 checked:border-amber-500"
+                      style={{
+                        accentColor: '#F5A623'
+                      }}
                     />
-                    <span className="text-slate-300 font-medium">End Time</span>
+                    <span className="text-slate-200 font-medium">End Time</span>
                   </label>
                   
                   {durationMode === "end_time" && (
@@ -699,11 +704,10 @@ export default function EventFormV2({
                     className={cn(
                       "flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all border w-full justify-start mt-2",
                       formData.is_recurring
-                        ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30"
-                        : "bg-slate-800 text-slate-300 border-slate-700 hover:border-amber-500/50"
+                        ? "bg-amber-500 text-slate-900 border-amber-500"
+                        : "bg-slate-800 text-slate-300 border-slate-700 hover:border-amber-500/50 hover:bg-slate-700"
                     )}
                   >
-                    {formData.is_recurring && <CheckCircle2 className="h-4 w-4" />}
                     <span>This event repeats</span>
                   </button>
                 ) : (
@@ -818,11 +822,10 @@ export default function EventFormV2({
                 className={cn(
                   "flex items-center gap-2 px-4 py-3 rounded-lg text-sm font-medium transition-all border",
                   formData.is_location_tbd
-                    ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30"
-                    : "bg-slate-800 text-slate-300 border-slate-700 hover:border-amber-500/50"
+                    ? "bg-amber-500 text-slate-900 border-amber-500"
+                    : "bg-slate-800 text-slate-300 border-slate-700 hover:border-amber-500/50 hover:bg-slate-700"
                 )}
               >
-                {formData.is_location_tbd && <CheckCircle2 className="h-4 w-4" />}
                 <span>Location TBD</span>
               </button>
 
@@ -1096,7 +1099,7 @@ export default function EventFormV2({
             {/* Punch Pass */}
             {hasFeature('punch_pass') ? (
               <div className="space-y-3">
-                <div className="flex items-center gap-3 p-4 bg-amber-500/10 border border-amber-500/30 rounded-xl">
+                <div className="flex items-center gap-3 p-4 bg-slate-800/50 border border-slate-700 rounded-xl hover:border-amber-500/50 transition-colors cursor-pointer">
                   <Checkbox
                     id="punch_pass"
                     checked={formData.punch_pass_eligible}
@@ -1108,9 +1111,10 @@ export default function EventFormV2({
                       }
                       setFormData({ ...formData, ...updates });
                     }}
+                    className={formData.punch_pass_eligible ? "[&>span]:bg-green-500 [&>span]:border-green-500" : ""}
                   />
                   <div className="flex-1">
-                    <Label htmlFor="punch_pass" className="text-amber-500 font-medium cursor-pointer">
+                    <Label htmlFor="punch_pass" className="text-slate-200 font-medium cursor-pointer">
                       Punch Pass Eligible
                     </Label>
                     <p className="text-slate-400 text-sm">This event accepts Punch Pass payments</p>
@@ -1278,14 +1282,14 @@ export default function EventFormV2({
 
               <div className="space-y-3">
                 {ACCESSIBILITY_OPTIONS.map((option) => (
-                  <div key={option.value} className="flex items-center gap-3 p-3 rounded-lg border border-slate-700 hover:border-amber-500/50 transition-colors cursor-pointer">
+                  <div key={option.value} className="flex items-center gap-3 p-4 rounded-lg border border-slate-700 hover:border-amber-500/50 transition-colors cursor-pointer bg-slate-800/50">
                     <Checkbox
                       id={option.value}
                       checked={formData.accessibility_features.includes(option.value)}
                       onCheckedChange={() => toggleAccessibility(option.value)}
-                      className={formData.accessibility_features.includes(option.value) ? "[&>span]:bg-emerald-500 [&>span]:border-emerald-500" : ""}
+                      className={formData.accessibility_features.includes(option.value) ? "[&>span]:bg-green-500 [&>span]:border-green-500" : ""}
                     />
-                    <Label htmlFor={option.value} className="text-slate-300 cursor-pointer flex-1">
+                    <Label htmlFor={option.value} className="text-slate-200 cursor-pointer flex-1">
                       {option.label}
                     </Label>
                   </div>
@@ -1298,14 +1302,14 @@ export default function EventFormV2({
           <div className="space-y-6 p-6 bg-slate-800/50 border border-slate-700 rounded-xl">
             <h3 className="text-lg font-bold text-slate-100">Additional Settings</h3>
 
-            <div className="flex items-center gap-3 p-3 rounded-lg border border-slate-700 hover:border-amber-500/50 transition-colors cursor-pointer">
+            <div className="flex items-center gap-3 p-4 rounded-lg border border-slate-700 hover:border-amber-500/50 transition-colors cursor-pointer bg-slate-800/50">
               <Checkbox
                 id="rsvps"
                 checked={formData.accepts_rsvps}
                 onCheckedChange={(checked) => setFormData({ ...formData, accepts_rsvps: checked })}
-                className={formData.accepts_rsvps ? "[&>span]:bg-emerald-500 [&>span]:border-emerald-500" : ""}
+                className={formData.accepts_rsvps ? "[&>span]:bg-green-500 [&>span]:border-green-500" : ""}
               />
-              <Label htmlFor="rsvps" className="text-slate-300 cursor-pointer flex-1">
+              <Label htmlFor="rsvps" className="text-slate-200 cursor-pointer flex-1">
                 Accept RSVPs for this event
               </Label>
             </div>
