@@ -47,9 +47,9 @@ export default function EventCard({ event, onClick, showRsvp = false }) {
               {event.punch_cost || 1} {event.punch_cost === 1 ? 'Punch' : 'Punches'}
             </div>
           )}
-          {!event.is_free && (
+          {!event.is_free && event.price && (
             <div className="bg-amber-500 text-black px-3 py-1 rounded-full text-sm font-bold shadow-lg">
-              ${event.price}
+              ${event.price.toFixed(2)}
             </div>
           )}
           {event.is_free && !event.punch_pass_eligible && (
