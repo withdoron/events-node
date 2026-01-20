@@ -35,24 +35,25 @@ Deno.serve(async (req) => {
     // If event was synced, try to delete from Local Lane (but don't fail if this doesn't work)
     if (event.sync_id) {
       try {
-        const response = await fetch(`https://preview--local-connect-c9b011d3.base44.app/functions/deleteEvent`, {
+        const response = await fetch('https://locallane.app/functions/deleteEvent', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
             'Authorization': `Bearer ${LOCAL_LANE_API_KEY}`,
           },
           body: JSON.stringify({
-            spoke_id: Deno.env.get('SPOKE_ID'),
             spoke_event_id: eventId,
-            sync_id: event.sync_id,
           }),
         });
 
         if (!response.ok && response.status !== 404) {
-          console.error('Failed to delete from Local Lane, but local delete succeeded');
+          const errorData = await response.json().catch(() => ({}));
+          console.error('Failed to delete from Local Lane Hub:', response.status, errorData);
+        } else {
+          console.log('Successfully deleted event from Local Lane Hub');
         }
       } catch (error) {
-        console.error('Error deleting from Local Lane:', error.message);
+        console.error('Error deleting from Local Lane Hub:', error.message);
         // Don't fail the whole operation if Local Lane delete fails
       }
     }
