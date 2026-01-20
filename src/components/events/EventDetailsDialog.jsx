@@ -19,6 +19,7 @@ import {
   Repeat
 } from "lucide-react";
 import { format } from "date-fns";
+import { cn } from "@/lib/utils";
 
 const EVENT_TYPE_LABELS = {
   markets_fairs: "Markets & Fairs",
