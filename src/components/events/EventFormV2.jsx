@@ -61,7 +61,6 @@ const DURATION_PRESETS = [
   { label: "1.5 hrs", minutes: 90 },
   { label: "2 hrs", minutes: 120 },
   { label: "3 hrs", minutes: 180 },
-  { label: "Custom", minutes: null },
 ];
 
 const AGE_PRESETS = [
@@ -130,6 +129,9 @@ export default function EventFormV2({
   const [customDuration, setCustomDuration] = useState("");
   const [customAge, setCustomAge] = useState("");
   const [lastSaved, setLastSaved] = useState(null);
+  const [durationMode, setDurationMode] = useState("fixed"); // "fixed" or "end_time"
+  const [endTime, setEndTime] = useState("");
+  const [endDate, setEndDate] = useState(null);
   const autoSaveTimer = useRef(null);
 
   // Initialize custom states when loading an event
@@ -393,6 +395,57 @@ export default function EventFormV2({
     return format(end, "h:mm a");
   };
 
+  const calculateDurationFromEndTime = () => {
+    if (!formData.start_date || !formData.start_time || !endTime) return 0;
+    const [startHours, startMinutes] = formData.start_time.split(":");
+    const [endHours, endMinutes] = endTime.split(":");
+    
+    const startDate = endDate || formData.start_date;
+    const start = new Date(startDate);
+    start.setHours(parseInt(startHours), parseInt(startMinutes));
+    
+    const end = new Date(endDate || formData.start_date);
+    end.setHours(parseInt(endHours), parseInt(endMinutes));
+    
+    const diffMs = end - start;
+    return Math.max(0, Math.floor(diffMs / 60000)); // convert to minutes
+  };
+
+  const getEventRunTime = () => {
+    if (!formData.start_date || !formData.start_time || formData.is_all_day) return "";
+    
+    const [hours, minutes] = formData.start_time.split(":");
+    const start = new Date(formData.start_date);
+    start.setHours(parseInt(hours), parseInt(minutes));
+    
+    let end;
+    let duration;
+    
+    if (durationMode === "end_time" && endTime) {
+      duration = calculateDurationFromEndTime();
+      end = addMinutes(start, duration);
+    } else {
+      duration = formData.duration_minutes;
+      end = addMinutes(start, formData.duration_minutes);
+    }
+    
+    const startFormatted = format(start, "h:mm a");
+    const endFormatted = format(end, "h:mm a");
+    const hours = Math.floor(duration / 60);
+    const mins = duration % 60;
+    
+    let durationText = "";
+    if (hours > 0 && mins > 0) {
+      durationText = `${hours} hr ${mins} min`;
+    } else if (hours > 0) {
+      durationText = `${hours} hr`;
+    } else {
+      durationText = `${mins} min`;
+    }
+    
+    return `Event runs ${startFormatted} – ${endFormatted} (${durationText})`;
+  };
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="bg-slate-900 border-slate-800 max-w-4xl max-h-[90vh] overflow-y-auto [&>button]:text-slate-400 [&>button]:hover:text-amber-500 [&>button]:hover:border-amber-500 [&>button]:transition-colors">
@@ -497,57 +550,129 @@ export default function EventFormV2({
 
             {/* Duration */}
             {!formData.is_all_day && (
-              <div className="space-y-3">
-                <Label className="text-slate-200">Duration</Label>
-                <div className="flex flex-wrap gap-2">
-                  {DURATION_PRESETS.map((preset) => (
-                    <button
-                      key={preset.label}
-                      type="button"
-                      onClick={() => {
-                        if (preset.minutes) {
-                          setFormData({ ...formData, duration_minutes: preset.minutes });
-                          setShowCustomDuration(false);
-                        } else {
-                          setShowCustomDuration(true);
-                        }
-                      }}
-                      className={cn(
-                        "px-4 py-2 rounded-lg text-sm font-medium transition-all",
-                        preset.minutes === null
-                          ? showCustomDuration
-                            ? "bg-amber-500 text-black"
-                            : "bg-slate-800 text-slate-300 border border-slate-700 hover:border-amber-500"
-                          : !showCustomDuration && formData.duration_minutes === preset.minutes
-                          ? "bg-amber-500 text-black"
-                          : "bg-slate-800 text-slate-300 border border-slate-700 hover:border-amber-500"
-                      )}
-                    >
-                      {preset.label}
-                    </button>
-                  ))}
-                </div>
-                {showCustomDuration && (
-                  <div className="flex gap-2 items-center">
-                    <Input
-                      type="number"
-                      min="1"
-                      placeholder="Minutes"
-                      value={customDuration}
-                      onChange={(e) => {
-                        setCustomDuration(e.target.value);
-                        if (e.target.value) {
-                          setFormData({ ...formData, duration_minutes: parseInt(e.target.value) });
-                        }
-                      }}
-                      className="w-32 bg-slate-800 border-slate-700 text-slate-100 focus:border-amber-500 hover:border-amber-500/50 transition-colors"
+              <div className="space-y-4">
+                <Label className="text-slate-200">How long is the event?</Label>
+                
+                {/* Radio Button 1: Fixed Duration */}
+                <div className="space-y-3">
+                  <label className="flex items-center gap-3 cursor-pointer">
+                    <input
+                      type="radio"
+                      name="duration-mode"
+                      checked={durationMode === "fixed"}
+                      onChange={() => setDurationMode("fixed")}
+                      className="w-4 h-4 text-amber-500 focus:ring-amber-500"
                     />
-                    <span className="text-slate-400 text-sm">minutes</span>
-                  </div>
-                )}
-                {formData.duration_minutes && formData.start_time && (
-                  <p className="text-sm text-slate-400">
-                    Event runs {formData.start_time} – {getEndTime()} ({formData.duration_minutes} minutes)
+                    <span className="text-slate-300 font-medium">Fixed Duration</span>
+                  </label>
+                  
+                  {durationMode === "fixed" && (
+                    <div className="flex flex-wrap gap-2 pl-7">
+                      {DURATION_PRESETS.map((preset) => (
+                        <button
+                          key={preset.label}
+                          type="button"
+                          onClick={() => {
+                            setFormData({ ...formData, duration_minutes: preset.minutes });
+                          }}
+                          className={cn(
+                            "px-4 py-2 rounded-lg text-sm font-medium transition-all",
+                            formData.duration_minutes === preset.minutes
+                              ? "bg-amber-500 text-black"
+                              : "bg-slate-800 text-slate-300 border border-slate-700 hover:border-amber-500"
+                          )}
+                        >
+                          {preset.label}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* Radio Button 2: End Time */}
+                <div className="space-y-3">
+                  <label className="flex items-center gap-3 cursor-pointer">
+                    <input
+                      type="radio"
+                      name="duration-mode"
+                      checked={durationMode === "end_time"}
+                      onChange={() => {
+                        setDurationMode("end_time");
+                        // Initialize end time if not set
+                        if (!endTime && formData.start_time) {
+                          const [hours, minutes] = formData.start_time.split(":");
+                          const start = new Date();
+                          start.setHours(parseInt(hours), parseInt(minutes));
+                          const end = addMinutes(start, formData.duration_minutes);
+                          setEndTime(format(end, "HH:mm"));
+                        }
+                      }}
+                      className="w-4 h-4 text-amber-500 focus:ring-amber-500"
+                    />
+                    <span className="text-slate-300 font-medium">End Time</span>
+                  </label>
+                  
+                  {durationMode === "end_time" && (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pl-7">
+                      <div className="space-y-2">
+                        <Label className="text-slate-200 text-sm">End Time</Label>
+                        <div className="relative">
+                          <Clock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-100 pointer-events-none" />
+                          <Input
+                            type="time"
+                            value={endTime}
+                            onChange={(e) => {
+                              setEndTime(e.target.value);
+                              const duration = calculateDurationFromEndTime();
+                              if (duration > 0) {
+                                setFormData({ ...formData, duration_minutes: duration });
+                              }
+                            }}
+                            className="bg-slate-800 border-slate-700 text-slate-100 pl-10 focus:border-amber-500 hover:border-amber-500/50 transition-colors"
+                          />
+                        </div>
+                      </div>
+                      
+                      <div className="space-y-2">
+                        <Label className="text-slate-200 text-sm">End Date (Optional)</Label>
+                        <Popover>
+                          <PopoverTrigger asChild>
+                            <Button
+                              variant="outline"
+                              className={cn(
+                                "w-full justify-start text-left bg-slate-800 border-slate-700 hover:bg-slate-700 hover:border-amber-500/50 transition-colors",
+                                !endDate && "text-slate-500",
+                                endDate && "text-slate-100"
+                              )}
+                            >
+                              <CalendarIcon className="mr-2 h-4 w-4 text-slate-100" />
+                              {endDate ? format(endDate, "PPP") : "Same day"}
+                            </Button>
+                          </PopoverTrigger>
+                          <PopoverContent className="w-auto p-0 bg-slate-900 border-slate-700">
+                            <Calendar
+                              mode="single"
+                              selected={endDate}
+                              onSelect={(date) => {
+                                setEndDate(date);
+                                const duration = calculateDurationFromEndTime();
+                                if (duration > 0) {
+                                  setFormData({ ...formData, duration_minutes: duration });
+                                }
+                              }}
+                              className="bg-slate-900"
+                            />
+                          </PopoverContent>
+                        </Popover>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Event run time - always visible */}
+                {formData.start_time && (
+                  <p className="text-sm text-slate-400 pt-2">
+                    {getEventRunTime()}
                   </p>
                 )}
 
