@@ -4,7 +4,7 @@ import { useOrganizationTier } from "../hooks/useOrganizationTier";
 import { LockedFeature } from "../ui/LockedFeature";
 import { 
   X, Loader2, CalendarIcon, Info, Upload, Trash2, GripVertical,
-  MapPin, Video, Clock, DollarSign, Users, AlertCircle, Lock
+  MapPin, Video, Clock, DollarSign, Users, AlertCircle, Lock, CheckCircle2
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -443,10 +443,11 @@ export default function EventFormV2({
                       variant="outline"
                       className={cn(
                         "w-full justify-start text-left bg-slate-800 border-slate-700 hover:bg-slate-700 hover:border-amber-500/50 transition-colors",
-                        !formData.start_date && "text-slate-500"
+                        !formData.start_date && "text-slate-500",
+                        formData.start_date && "text-slate-100"
                       )}
                     >
-                      <CalendarIcon className="mr-2 h-4 w-4" />
+                      <CalendarIcon className="mr-2 h-4 w-4 text-slate-100" />
                       {formData.start_date ? format(formData.start_date, "PPP") : "Select date"}
                     </Button>
                   </PopoverTrigger>
@@ -466,27 +467,33 @@ export default function EventFormV2({
               {!formData.is_all_day && (
                 <div className="space-y-2">
                   <Label className="text-slate-200">Start Time</Label>
-                  <Input
-                    type="time"
-                    value={formData.start_time}
-                    onChange={(e) => setFormData({ ...formData, start_time: e.target.value })}
-                    className="bg-slate-800 border-slate-700 text-slate-100 focus:border-amber-500 hover:border-amber-500/50 transition-colors"
-                  />
+                  <div className="relative">
+                    <Clock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-100 pointer-events-none" />
+                    <Input
+                      type="time"
+                      value={formData.start_time}
+                      onChange={(e) => setFormData({ ...formData, start_time: e.target.value })}
+                      className="bg-slate-800 border-slate-700 text-slate-100 pl-10 focus:border-amber-500 hover:border-amber-500/50 transition-colors"
+                    />
+                  </div>
                 </div>
               )}
             </div>
 
             {/* All-Day Toggle */}
-            <div className="flex items-center gap-3">
-              <Checkbox
-                id="all-day"
-                checked={formData.is_all_day}
-                onCheckedChange={(checked) => setFormData({ ...formData, is_all_day: checked })}
-              />
-              <Label htmlFor="all-day" className="text-slate-300 cursor-pointer">
-                This is an all-day event
-              </Label>
-            </div>
+            <button
+              type="button"
+              onClick={() => setFormData({ ...formData, is_all_day: !formData.is_all_day })}
+              className={cn(
+                "flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all border",
+                formData.is_all_day
+                  ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30"
+                  : "bg-slate-800 text-slate-300 border-slate-700 hover:border-amber-500/50"
+              )}
+            >
+              {formData.is_all_day && <CheckCircle2 className="h-4 w-4" />}
+              <span>This is an all-day event</span>
+            </button>
 
             {/* Duration */}
             {!formData.is_all_day && (
@@ -544,16 +551,19 @@ export default function EventFormV2({
 
                 {/* This event repeats - moved here */}
                 {hasFeature('recurring') ? (
-                  <div className="flex items-center gap-3 pt-2">
-                    <Checkbox
-                      id="recurring"
-                      checked={formData.is_recurring}
-                      onCheckedChange={(checked) => setFormData({ ...formData, is_recurring: checked })}
-                    />
-                    <Label htmlFor="recurring" className="text-slate-200 font-bold cursor-pointer">
-                      This event repeats
-                    </Label>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setFormData({ ...formData, is_recurring: !formData.is_recurring })}
+                    className={cn(
+                      "flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all border w-full justify-start mt-2",
+                      formData.is_recurring
+                        ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30"
+                        : "bg-slate-800 text-slate-300 border-slate-700 hover:border-amber-500/50"
+                    )}
+                  >
+                    {formData.is_recurring && <CheckCircle2 className="h-4 w-4" />}
+                    <span>This event repeats</span>
+                  </button>
                 ) : (
                   <div className="relative pt-2">
                     <div className="flex items-center gap-3 opacity-50">
@@ -660,28 +670,34 @@ export default function EventFormV2({
 
             {/* Location Options */}
             <div className="space-y-4">
-              <div className="flex flex-wrap gap-4">
-                <div className="flex items-center gap-3">
-                  <Checkbox
-                    id="virtual"
-                    checked={formData.is_virtual}
-                    onCheckedChange={(checked) => setFormData({ ...formData, is_virtual: checked })}
-                  />
-                  <Label htmlFor="virtual" className="text-slate-300 cursor-pointer flex items-center gap-2">
-                    <Video className="h-4 w-4" />
-                    Virtual/Online Event
-                  </Label>
-                </div>
-                <div className="flex items-center gap-3">
-                  <Checkbox
-                    id="tbd"
-                    checked={formData.is_location_tbd}
-                    onCheckedChange={(checked) => setFormData({ ...formData, is_location_tbd: checked })}
-                  />
-                  <Label htmlFor="tbd" className="text-slate-300 cursor-pointer">
-                    Location TBD
-                  </Label>
-                </div>
+              <div className="flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  onClick={() => setFormData({ ...formData, is_virtual: !formData.is_virtual })}
+                  className={cn(
+                    "flex items-center gap-2 px-4 py-3 rounded-lg text-sm font-medium transition-all border",
+                    formData.is_virtual
+                      ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30"
+                      : "bg-slate-800 text-slate-300 border-slate-700 hover:border-amber-500/50"
+                  )}
+                >
+                  {formData.is_virtual && <CheckCircle2 className="h-4 w-4" />}
+                  <Video className="h-4 w-4" />
+                  <span>Virtual/Online Event</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setFormData({ ...formData, is_location_tbd: !formData.is_location_tbd })}
+                  className={cn(
+                    "flex items-center gap-2 px-4 py-3 rounded-lg text-sm font-medium transition-all border",
+                    formData.is_location_tbd
+                      ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30"
+                      : "bg-slate-800 text-slate-300 border-slate-700 hover:border-amber-500/50"
+                  )}
+                >
+                  {formData.is_location_tbd && <CheckCircle2 className="h-4 w-4" />}
+                  <span>Location TBD</span>
+                </button>
               </div>
 
               {formData.is_virtual ? (
@@ -1069,8 +1085,8 @@ export default function EventFormV2({
                     className={cn(
                       "px-4 py-2 rounded-lg text-sm font-medium transition-all",
                       formData.networks.includes(network)
-                        ? "bg-amber-500/20 text-amber-500 border border-amber-500"
-                        : "bg-slate-800 text-slate-400 border border-slate-700 hover:border-amber-500/50"
+                        ? "bg-amber-500 text-black"
+                        : "bg-slate-800 text-slate-300 border border-slate-700 hover:border-amber-500/50"
                     )}
                   >
                     {network}
