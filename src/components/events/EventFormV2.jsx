@@ -514,9 +514,11 @@ export default function EventFormV2({
                       }}
                       className={cn(
                         "px-4 py-2 rounded-lg text-sm font-medium transition-all",
-                        preset.minutes === null && showCustomDuration
-                          ? "bg-amber-500 text-black"
-                          : formData.duration_minutes === preset.minutes
+                        preset.minutes === null
+                          ? showCustomDuration
+                            ? "bg-amber-500 text-black"
+                            : "bg-slate-800 text-slate-300 border border-slate-700 hover:border-amber-500"
+                          : !showCustomDuration && formData.duration_minutes === preset.minutes
                           ? "bg-amber-500 text-black"
                           : "bg-slate-800 text-slate-300 border border-slate-700 hover:border-amber-500"
                       )}
