@@ -1,5 +1,5 @@
 import { format } from "date-fns";
-import { Edit, Trash2, ExternalLink, MoreHorizontal, Eye } from "lucide-react";
+import { Edit, Trash2, ExternalLink, MoreHorizontal, Eye, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -22,6 +22,7 @@ export default function EventTable({
   events,
   onEdit,
   onDelete,
+  onCancel,
   onRetrySync,
   retryingIds = [],
 }) {
@@ -74,12 +75,19 @@ export default function EventTable({
                       </div>
                     )}
                     <div>
-                      <p className="text-slate-100 font-medium line-clamp-1">
-                        {event.title}
-                      </p>
-                      <p className="text-slate-500 text-xs">
-                        {event.is_free ? "Free" : `$${event.price}`}
-                      </p>
+                     <p className={cn(
+                       "text-slate-100 font-medium line-clamp-1",
+                       event.status === 'cancelled' && "line-through text-slate-500"
+                     )}>
+                       {event.title}
+                     </p>
+                     {event.status === 'cancelled' ? (
+                       <p className="text-red-400 text-xs font-medium">Event Canceled</p>
+                     ) : (
+                       <p className="text-slate-500 text-xs">
+                         {event.is_free ? "Free" : `$${event.price}`}
+                       </p>
+                     )}
                     </div>
                   </div>
                 </TableCell>
@@ -135,6 +143,15 @@ export default function EventTable({
                         >
                           <ExternalLink className="h-4 w-4 mr-2" />
                           View on Local Lane
+                        </DropdownMenuItem>
+                      )}
+                      {event.status !== 'cancelled' && (
+                        <DropdownMenuItem
+                          onClick={() => onCancel(event)}
+                          className="text-orange-400 focus:bg-orange-500/20 focus:text-orange-400 cursor-pointer"
+                        >
+                          <XCircle className="h-4 w-4 mr-2" />
+                          Cancel Event
                         </DropdownMenuItem>
                       )}
                       <DropdownMenuItem

@@ -62,9 +62,19 @@ export default function EventCard({ event, onClick, showRsvp = false }) {
 
       {/* Content */}
       <div className="p-5">
-        <h3 className="text-lg font-bold text-slate-100 line-clamp-2 mb-3">
-          {event.title}
-        </h3>
+        <div className="mb-3">
+          <h3 className={cn(
+            "text-lg font-bold line-clamp-2",
+            event.status === 'cancelled' ? "line-through text-slate-500" : "text-slate-100"
+          )}>
+            {event.title}
+          </h3>
+          {event.status === 'cancelled' && (
+            <div className="mt-2">
+              <span className="text-red-400 text-sm font-semibold">Event Canceled</span>
+            </div>
+          )}
+        </div>
 
         <div className="space-y-2">
           <div className="flex items-center gap-2 text-slate-400 text-sm">

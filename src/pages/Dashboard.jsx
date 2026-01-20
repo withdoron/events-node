@@ -28,6 +28,8 @@ export default function Dashboard() {
   const [editingEvent, setEditingEvent] = useState(null);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [eventToDelete, setEventToDelete] = useState(null);
+  const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
+  const [eventToCancel, setEventToCancel] = useState(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [filterStatus, setFilterStatus] = useState("all");
   const [retryingIds, setRetryingIds] = useState([]);
@@ -214,6 +216,28 @@ export default function Dashboard() {
     },
   });
 
+  // Cancel event mutation
+  const cancelMutation = useMutation({
+    mutationFn: async (id) => {
+      const response = await base44.functions.invoke('cancelEvent', {
+        eventId: id,
+      });
+      return response.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["events"] });
+      setCancelDialogOpen(false);
+      setEventToCancel(null);
+      toast.success("Event cancelled successfully!");
+    },
+    onError: (error) => {
+      console.error('Cancel error:', error);
+      setCancelDialogOpen(false);
+      setEventToCancel(null);
+      toast.error("Failed to cancel event: " + (error.response?.data?.error || error.message));
+    },
+  });
+
   // Handle form submit
   const handleFormSubmit = (eventData, asDraft) => {
     if (editingEvent) {
@@ -233,6 +257,12 @@ export default function Dashboard() {
   const handleDelete = (event) => {
     setEventToDelete(event);
     setDeleteDialogOpen(true);
+  };
+
+  // Handle cancel
+  const handleCancel = (event) => {
+    setEventToCancel(event);
+    setCancelDialogOpen(true);
   };
 
   // Handle retry sync
@@ -479,6 +509,7 @@ export default function Dashboard() {
               events={filteredEvents}
               onEdit={handleEdit}
               onDelete={handleDelete}
+              onCancel={handleCancel}
               onRetrySync={handleRetrySync}
               retryingIds={retryingIds}
             />
@@ -535,6 +566,18 @@ export default function Dashboard() {
         event={eventToDelete}
         onConfirm={() => deleteMutation.mutate(eventToDelete?.id)}
         isDeleting={deleteMutation.isPending}
+      />
+
+      {/* Cancel Confirmation Dialog */}
+      <DeleteEventDialog
+        open={cancelDialogOpen}
+        onOpenChange={setCancelDialogOpen}
+        event={eventToCancel}
+        onConfirm={() => cancelMutation.mutate(eventToCancel?.id)}
+        isDeleting={cancelMutation.isPending}
+        title="Cancel Event"
+        description="Are you sure you want to cancel this event? Attendees will be notified, punch passes will be refunded, and the event will be marked as cancelled on Local Lane."
+        confirmText="Cancel Event"
       />
     </div>
   );

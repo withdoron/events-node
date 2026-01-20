@@ -49,9 +49,17 @@ export default function EventDetailsDialog({ open, onOpenChange, event }) {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="bg-slate-900 border-slate-800 text-slate-100 max-w-3xl max-h-[90vh] flex flex-col overflow-hidden">
         <DialogHeader className="flex-shrink-0">
-          <DialogTitle className="text-2xl font-bold text-slate-100">
+          <DialogTitle className={cn(
+            "text-2xl font-bold",
+            event.status === 'cancelled' ? "line-through text-slate-500" : "text-slate-100"
+          )}>
             {event.title}
           </DialogTitle>
+          {event.status === 'cancelled' && (
+            <div className="mt-2 p-3 bg-red-500/10 border border-red-500/30 rounded-lg">
+              <p className="text-red-400 font-semibold text-center">⚠️ This Event Has Been Canceled</p>
+            </div>
+          )}
         </DialogHeader>
 
         <div className="space-y-6 overflow-y-auto flex-1 px-6 py-6">
