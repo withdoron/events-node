@@ -580,10 +580,7 @@ export default function EventFormV2({
                       name="duration-mode"
                       checked={durationMode === "fixed"}
                       onChange={() => setDurationMode("fixed")}
-                      className="w-5 h-5 rounded-full text-amber-500 focus:ring-2 focus:ring-amber-500 border-2 border-slate-600 checked:border-amber-500"
-                      style={{
-                        accentColor: '#F5A623'
-                      }}
+                      className="w-5 h-5 rounded-full appearance-none border-2 border-slate-600 checked:border-amber-500 checked:bg-amber-500 focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 focus:ring-offset-slate-900 relative after:content-[''] after:absolute after:top-1/2 after:left-1/2 after:-translate-x-1/2 after:-translate-y-1/2 after:w-2 after:h-2 after:rounded-full after:bg-slate-900 checked:after:block after:hidden"
                     />
                     <span className="text-slate-200 font-medium">Fixed Duration</span>
                   </label>
@@ -643,10 +640,7 @@ export default function EventFormV2({
                           setEndTime(format(end, "HH:mm"));
                         }
                       }}
-                      className="w-5 h-5 rounded-full text-amber-500 focus:ring-2 focus:ring-amber-500 border-2 border-slate-600 checked:border-amber-500"
-                      style={{
-                        accentColor: '#F5A623'
-                      }}
+                      className="w-5 h-5 rounded-full appearance-none border-2 border-slate-600 checked:border-amber-500 checked:bg-amber-500 focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 focus:ring-offset-slate-900 relative after:content-[''] after:absolute after:top-1/2 after:left-1/2 after:-translate-x-1/2 after:-translate-y-1/2 after:w-2 after:h-2 after:rounded-full after:bg-slate-900 checked:after:block after:hidden"
                     />
                     <span className="text-slate-200 font-medium">End Time</span>
                   </label>
