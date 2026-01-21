@@ -537,15 +537,30 @@ export default function EventFormV2({
                   <Label className="text-slate-200">Start Time</Label>
                   <div className="relative">
                     <Clock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-100 pointer-events-none z-10" />
+                    <style dangerouslySetInnerHTML={{__html: `
+                      input[type="time"]::-webkit-calendar-picker-indicator {
+                        cursor: pointer;
+                        position: absolute;
+                        inset: 0;
+                        width: 100%;
+                        height: 100%;
+                        opacity: 0;
+                      }
+                      input[type="time"]::-webkit-datetime-edit,
+                      input[type="time"]::-webkit-datetime-edit-fields-wrapper,
+                      input[type="time"]::-webkit-datetime-edit-hour-field,
+                      input[type="time"]::-webkit-datetime-edit-minute-field,
+                      input[type="time"]::-webkit-datetime-edit-ampm-field {
+                        color: #e2e8f0;
+                      }
+                    `}} />
                     <Input
                       type="time"
                       value={formData.start_time}
                       onChange={(e) => setFormData({ ...formData, start_time: e.target.value })}
-                      className="bg-slate-800 border-slate-700 text-slate-200 pl-10 focus:border-amber-500 hover:border-amber-500/50 transition-colors cursor-pointer [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:inset-0 [&::-webkit-calendar-picker-indicator]:w-full [&::-webkit-calendar-picker-indicator]:h-full [&::-webkit-calendar-picker-indicator]:opacity-0 [&::-webkit-datetime-edit]:text-slate-200 [&::-webkit-datetime-edit-fields-wrapper]:text-slate-200 [&::-webkit-datetime-edit-hour-field]:text-slate-200 [&::-webkit-datetime-edit-minute-field]:text-slate-200 [&::-webkit-datetime-edit-ampm-field]:text-slate-200"
+                      className="bg-slate-800 border-slate-700 text-slate-200 pl-10 focus:border-amber-500 hover:border-amber-500/50 transition-colors cursor-pointer"
                       style={{
-                        colorScheme: 'dark',
-                        backgroundColor: '#1e293b',
-                        color: '#e2e8f0'
+                        colorScheme: 'dark'
                       }}
                     />
                   </div>
