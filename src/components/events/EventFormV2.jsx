@@ -535,8 +535,17 @@ export default function EventFormV2({
               {!formData.is_all_day && (
                 <div className="space-y-2">
                   <Label className="text-slate-200">Start Time</Label>
-                  <div className="relative">
-                    <Clock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-100 pointer-events-none z-10" />
+                  <div className="relative flex items-center gap-3 px-4 py-3 bg-slate-800 border border-slate-700 rounded-lg hover:border-amber-500/50 transition-colors">
+                    <Clock className="h-4 w-4 text-slate-100 flex-shrink-0 pointer-events-none" />
+                    <Input
+                      type="time"
+                      value={formData.start_time}
+                      onChange={(e) => setFormData({ ...formData, start_time: e.target.value })}
+                      className="bg-transparent border-none text-slate-200 p-0 focus:border-none focus:ring-0 cursor-pointer flex-1 h-auto"
+                      style={{
+                        colorScheme: 'dark'
+                      }}
+                    />
                     <style dangerouslySetInnerHTML={{__html: `
                       input[type="time"]::-webkit-calendar-picker-indicator {
                         cursor: pointer;
@@ -554,15 +563,6 @@ export default function EventFormV2({
                         color: #e2e8f0;
                       }
                     `}} />
-                    <Input
-                      type="time"
-                      value={formData.start_time}
-                      onChange={(e) => setFormData({ ...formData, start_time: e.target.value })}
-                      className="bg-slate-800 border-slate-700 text-slate-200 pl-10 focus:border-amber-500 hover:border-amber-500/50 transition-colors cursor-pointer"
-                      style={{
-                        colorScheme: 'dark'
-                      }}
-                    />
                   </div>
                 </div>
               )}
@@ -605,16 +605,9 @@ export default function EventFormV2({
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <div className="space-y-2">
                       <Label className="text-slate-200 text-sm">End Time</Label>
-                      <div 
-                        onClick={() => {
-                          const input = document.getElementById('end-time-input');
-                          if (input) input.showPicker();
-                        }}
-                        className="relative flex items-center gap-3 px-4 py-3 bg-slate-800 border border-slate-700 rounded-lg hover:border-amber-500/50 transition-colors cursor-pointer"
-                      >
-                        <Clock className="h-4 w-4 text-slate-100 flex-shrink-0" />
+                      <div className="relative flex items-center gap-3 px-4 py-3 bg-slate-800 border border-slate-700 rounded-lg hover:border-amber-500/50 transition-colors">
+                        <Clock className="h-4 w-4 text-slate-100 flex-shrink-0 pointer-events-none" />
                         <Input
-                          id="end-time-input"
                           type="time"
                           value={endTime}
                           onChange={(e) => {
@@ -631,7 +624,7 @@ export default function EventFormV2({
                           }}
                         />
                         <style dangerouslySetInnerHTML={{__html: `
-                          #end-time-input::-webkit-calendar-picker-indicator {
+                          input[type="time"]::-webkit-calendar-picker-indicator {
                             cursor: pointer;
                             position: absolute;
                             inset: 0;
@@ -639,11 +632,11 @@ export default function EventFormV2({
                             height: 100%;
                             opacity: 0;
                           }
-                          #end-time-input::-webkit-datetime-edit,
-                          #end-time-input::-webkit-datetime-edit-fields-wrapper,
-                          #end-time-input::-webkit-datetime-edit-hour-field,
-                          #end-time-input::-webkit-datetime-edit-minute-field,
-                          #end-time-input::-webkit-datetime-edit-ampm-field {
+                          input[type="time"]::-webkit-datetime-edit,
+                          input[type="time"]::-webkit-datetime-edit-fields-wrapper,
+                          input[type="time"]::-webkit-datetime-edit-hour-field,
+                          input[type="time"]::-webkit-datetime-edit-minute-field,
+                          input[type="time"]::-webkit-datetime-edit-ampm-field {
                             color: #e2e8f0;
                           }
                         `}} />
