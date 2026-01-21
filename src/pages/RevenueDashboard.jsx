@@ -279,33 +279,33 @@ export default function RevenueDashboard() {
           <TabsContent value="transactions">
             <Card className="bg-slate-900 border-slate-800">
               <CardHeader>
-                <CardTitle className="text-slate-100">Transaction History</CardTitle>
-                <CardDescription className="text-slate-400">
+                <CardTitle className="text-sm sm:text-base text-slate-100">Transaction History</CardTitle>
+                <CardDescription className="text-xs sm:text-sm text-slate-400">
                   Recent Punch Pass redemptions
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="overflow-x-auto">
-                  <table className="w-full">
+                <div className="overflow-x-auto -mx-6 sm:mx-0">
+                  <table className="w-full text-xs sm:text-sm">
                     <thead>
                       <tr className="border-b border-slate-800">
-                        <th className="text-left py-3 px-4 text-sm font-medium text-slate-400">Date</th>
-                        <th className="text-left py-3 px-4 text-sm font-medium text-slate-400">Event</th>
-                        <th className="text-left py-3 px-4 text-sm font-medium text-slate-400">User</th>
-                        <th className="text-right py-3 px-4 text-sm font-medium text-slate-400">Punches</th>
-                        <th className="text-right py-3 px-4 text-sm font-medium text-slate-400">Revenue</th>
-                        <th className="text-right py-3 px-4 text-sm font-medium text-slate-400">Your Payout</th>
+                        <th className="text-left py-2 sm:py-3 px-3 sm:px-4 font-medium text-slate-400">Date</th>
+                        <th className="text-left py-2 sm:py-3 px-3 sm:px-4 font-medium text-slate-400">Event</th>
+                        <th className="text-left py-2 sm:py-3 px-3 sm:px-4 font-medium text-slate-400 hidden sm:table-cell">User</th>
+                        <th className="text-right py-2 sm:py-3 px-3 sm:px-4 font-medium text-slate-400">Punches</th>
+                        <th className="text-right py-2 sm:py-3 px-3 sm:px-4 font-medium text-slate-400 hidden sm:table-cell">Revenue</th>
+                        <th className="text-right py-2 sm:py-3 px-3 sm:px-4 font-medium text-emerald-500">Payout</th>
                       </tr>
                     </thead>
                     <tbody>
                       {mockTransactions.map((tx) => (
                         <tr key={tx.id} className="border-b border-slate-800 hover:bg-slate-800/50">
-                          <td className="py-3 px-4 text-sm text-slate-300">{tx.date}</td>
-                          <td className="py-3 px-4 text-sm text-slate-300">{tx.event}</td>
-                          <td className="py-3 px-4 text-sm text-slate-400">{tx.user}</td>
-                          <td className="py-3 px-4 text-sm text-slate-300 text-right">{tx.punches}</td>
-                          <td className="py-3 px-4 text-sm text-slate-300 text-right">${tx.revenue.toFixed(2)}</td>
-                          <td className="py-3 px-4 text-sm text-emerald-500 font-medium text-right">
+                          <td className="py-2 sm:py-3 px-3 sm:px-4 text-slate-300">{tx.date}</td>
+                          <td className="py-2 sm:py-3 px-3 sm:px-4 text-slate-300">{tx.event}</td>
+                          <td className="py-2 sm:py-3 px-3 sm:px-4 text-slate-400 hidden sm:table-cell">{tx.user}</td>
+                          <td className="py-2 sm:py-3 px-3 sm:px-4 text-slate-300 text-right">{tx.punches}</td>
+                          <td className="py-2 sm:py-3 px-3 sm:px-4 text-slate-300 text-right hidden sm:table-cell">${tx.revenue.toFixed(2)}</td>
+                          <td className="py-2 sm:py-3 px-3 sm:px-4 text-emerald-500 font-medium text-right">
                             ${tx.payout.toFixed(2)}
                           </td>
                         </tr>
