@@ -571,143 +571,111 @@ export default function EventFormV2({
             {/* Duration */}
             <div className="space-y-4">
               <Label className="text-slate-200">How long is the event?</Label>
-                
-                {/* Radio Button 1: Fixed Duration */}
-                <div className="space-y-3">
-                  <label className="flex items-center gap-3 cursor-pointer">
-                    <input
-                      type="radio"
-                      name="duration-mode"
-                      checked={durationMode === "fixed"}
-                      onChange={() => setDurationMode("fixed")}
-                      className="w-5 h-5 rounded-full appearance-none border-2 border-slate-600 checked:border-amber-500 checked:bg-amber-500 focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 focus:ring-offset-slate-900 relative after:content-[''] after:absolute after:top-1/2 after:left-1/2 after:-translate-x-1/2 after:-translate-y-1/2 after:w-2 after:h-2 after:rounded-full after:bg-slate-900 checked:after:block after:hidden"
-                    />
-                    <span className="text-slate-200 font-medium">Fixed Duration</span>
-                  </label>
-                  
-                  {durationMode === "fixed" && (
-                    <div className="flex flex-wrap gap-2 pl-7">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setFormData({ ...formData, is_all_day: true });
-                        }}
-                        className={cn(
-                          "px-4 py-2 rounded-lg text-sm font-medium transition-all",
-                          formData.is_all_day
-                            ? "bg-amber-500 text-black"
-                            : "bg-slate-800 text-slate-300 border border-slate-700 hover:border-amber-500"
-                        )}
-                      >
-                        All Day
-                      </button>
-                      {DURATION_PRESETS.map((preset) => (
-                        <button
-                          key={preset.label}
-                          type="button"
-                          onClick={() => {
-                            setFormData({ ...formData, duration_minutes: preset.minutes, is_all_day: false });
-                          }}
-                          className={cn(
-                            "px-4 py-2 rounded-lg text-sm font-medium transition-all",
-                            !formData.is_all_day && formData.duration_minutes === preset.minutes
-                              ? "bg-amber-500 text-black"
-                              : "bg-slate-800 text-slate-300 border border-slate-700 hover:border-amber-500"
-                          )}
-                        >
-                          {preset.label}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </div>
 
-                {/* Radio Button 2: End Time */}
+              {/* Duration Tiles */}
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFormData({ ...formData, is_all_day: true });
+                    setDurationMode("fixed");
+                  }}
+                  className={cn(
+                    "px-4 py-2 rounded-lg text-sm font-medium transition-all",
+                    formData.is_all_day
+                      ? "bg-amber-500 text-black"
+                      : "bg-slate-800 text-slate-300 border border-slate-700 hover:border-amber-500"
+                  )}
+                >
+                  All Day
+                </button>
+                {DURATION_PRESETS.map((preset) => (
+                  <button
+                    key={preset.label}
+                    type="button"
+                    onClick={() => {
+                      setFormData({ ...formData, duration_minutes: preset.minutes, is_all_day: false });
+                      setDurationMode("fixed");
+                    }}
+                    className={cn(
+                      "px-4 py-2 rounded-lg text-sm font-medium transition-all",
+                      !formData.is_all_day && durationMode === "fixed" && formData.duration_minutes === preset.minutes
+                        ? "bg-amber-500 text-black"
+                        : "bg-slate-800 text-slate-300 border border-slate-700 hover:border-amber-500"
+                    )}
+                  >
+                    {preset.label}
+                  </button>
+                ))}
+              </div>
+
+              {/* End Time & End Date - only show when not in fixed duration mode */}
+              {durationMode === "end_time" && (
                 <div className="space-y-3">
-                  <label className="flex items-center gap-3 cursor-pointer">
-                    <input
-                      type="radio"
-                      name="duration-mode"
-                      checked={durationMode === "end_time"}
-                      onChange={() => {
-                        setDurationMode("end_time");
-                        // Initialize end time if not set
-                        if (!endTime && formData.start_time) {
-                          const [hours, minutes] = formData.start_time.split(":");
-                          const start = new Date();
-                          start.setHours(parseInt(hours), parseInt(minutes));
-                          const end = addMinutes(start, formData.duration_minutes);
-                          setEndTime(format(end, "HH:mm"));
-                        }
-                      }}
-                      className="w-5 h-5 rounded-full appearance-none border-2 border-slate-600 checked:border-amber-500 checked:bg-amber-500 focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 focus:ring-offset-slate-900 relative after:content-[''] after:absolute after:top-1/2 after:left-1/2 after:-translate-x-1/2 after:-translate-y-1/2 after:w-2 after:h-2 after:rounded-full after:bg-slate-900 checked:after:block after:hidden"
-                    />
-                    <span className="text-slate-200 font-medium">End Time</span>
-                  </label>
-                  
-                  {durationMode === "end_time" && (
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pl-7">
-                      <div className="space-y-2">
-                        <Label className="text-slate-200 text-sm">End Time</Label>
-                        <div className="relative">
-                          <Clock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-100 pointer-events-none" />
-                          <Input
-                            type="time"
-                            value={endTime}
-                            onChange={(e) => {
-                              setEndTime(e.target.value);
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div className="space-y-2">
+                      <Label className="text-slate-200 text-sm">End Time</Label>
+                      <div className="relative">
+                        <Clock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-100 pointer-events-none" />
+                        <Input
+                          type="time"
+                          value={endTime}
+                          onChange={(e) => {
+                            setEndTime(e.target.value);
+                            const duration = calculateDurationFromEndTime();
+                            if (duration > 0) {
+                              setFormData({ ...formData, duration_minutes: duration, is_all_day: false });
+                            }
+                          }}
+                          onFocus={() => setDurationMode("end_time")}
+                          className="bg-slate-800 border-slate-700 text-slate-100 pl-10 focus:border-amber-500 hover:border-amber-500/50 transition-colors"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label className="text-slate-200 text-sm">End Date (Optional)</Label>
+                      <Popover>
+                        <PopoverTrigger asChild>
+                          <Button
+                            variant="outline"
+                            className={cn(
+                              "w-full justify-start text-left bg-slate-800 border-slate-700 hover:bg-slate-700 hover:border-amber-500/50 transition-colors",
+                              !endDate && "text-slate-500",
+                              endDate && "text-slate-100"
+                            )}
+                          >
+                            <CalendarIcon className="mr-2 h-4 w-4 text-slate-100" />
+                            {endDate ? format(endDate, "PPP") : "Same day"}
+                          </Button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0 bg-slate-900 border-slate-700">
+                          <Calendar
+                            mode="single"
+                            selected={endDate}
+                            onSelect={(date) => {
+                              setEndDate(date);
+                              setDurationMode("end_time");
                               const duration = calculateDurationFromEndTime();
                               if (duration > 0) {
-                                setFormData({ ...formData, duration_minutes: duration });
+                                setFormData({ ...formData, duration_minutes: duration, is_all_day: false });
                               }
                             }}
-                            className="bg-slate-800 border-slate-700 text-slate-100 pl-10 focus:border-amber-500 hover:border-amber-500/50 transition-colors"
+                            className="bg-slate-900"
                           />
-                        </div>
-                      </div>
-                      
-                      <div className="space-y-2">
-                        <Label className="text-slate-200 text-sm">End Date (Optional)</Label>
-                        <Popover>
-                          <PopoverTrigger asChild>
-                            <Button
-                              variant="outline"
-                              className={cn(
-                                "w-full justify-start text-left bg-slate-800 border-slate-700 hover:bg-slate-700 hover:border-amber-500/50 transition-colors",
-                                !endDate && "text-slate-500",
-                                endDate && "text-slate-100"
-                              )}
-                            >
-                              <CalendarIcon className="mr-2 h-4 w-4 text-slate-100" />
-                              {endDate ? format(endDate, "PPP") : "Same day"}
-                            </Button>
-                          </PopoverTrigger>
-                          <PopoverContent className="w-auto p-0 bg-slate-900 border-slate-700">
-                            <Calendar
-                              mode="single"
-                              selected={endDate}
-                              onSelect={(date) => {
-                                setEndDate(date);
-                                const duration = calculateDurationFromEndTime();
-                                if (duration > 0) {
-                                  setFormData({ ...formData, duration_minutes: duration });
-                                }
-                              }}
-                              className="bg-slate-900"
-                            />
-                          </PopoverContent>
-                        </Popover>
-                      </div>
+                        </PopoverContent>
+                      </Popover>
                     </div>
-                  )}
+                  </div>
                 </div>
+              )}
 
-                {/* Event run time - always visible */}
-                {formData.start_time && !formData.is_all_day && (
-                  <p className="text-sm text-slate-400 pt-2">
-                    {getEventRunTime()}
-                  </p>
-                )}
+              {/* Event run time - always visible */}
+              {formData.start_time && !formData.is_all_day && (
+                <p className="text-sm text-slate-400 pt-2">
+                  {getEventRunTime()}
+                </p>
+              )}
 
                 {/* This event repeats - moved here */}
                 {hasFeature('recurring') ? (
