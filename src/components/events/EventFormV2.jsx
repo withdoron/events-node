@@ -136,6 +136,9 @@ export default function EventFormV2({
   const autoSaveTimer = useRef(null);
   const formRef = useRef(null);
   const [isNewEvent, setIsNewEvent] = useState(!event);
+  const [startDatePopoverOpen, setStartDatePopoverOpen] = useState(false);
+  const [endDatePopoverOpen, setEndDatePopoverOpen] = useState(false);
+  const [recurringEndDatePopoverOpen, setRecurringEndDatePopoverOpen] = useState(false);
 
   // Initialize custom states when loading an event
   useEffect(() => {
@@ -550,7 +553,7 @@ export default function EventFormV2({
                 <Label className="text-slate-200">
                   Start Date <span className="text-red-400">*</span>
                 </Label>
-                <Popover>
+                <Popover open={startDatePopoverOpen} onOpenChange={setStartDatePopoverOpen}>
                   <PopoverTrigger asChild>
                     <Button
                       variant="outline"
@@ -567,9 +570,13 @@ export default function EventFormV2({
                     <Calendar
                       mode="single"
                       selected={formData.start_date}
-                      onSelect={(date) => setFormData({ ...formData, start_date: date })}
+                      onSelect={(date) => {
+                        setFormData({ ...formData, start_date: date });
+                        setStartDatePopoverOpen(false);
+                      }}
                       initialFocus
                       className="bg-slate-900"
+                      disabled={(date) => date < new Date(new Date().setHours(0, 0, 0, 0))}
                     />
                   </PopoverContent>
                 </Popover>
@@ -723,7 +730,7 @@ export default function EventFormV2({
               {durationMode === "end_time" && (
                 <div className="space-y-2">
                   <Label className="text-slate-200">Ends on (Optional)</Label>
-                  <Popover>
+                  <Popover open={endDatePopoverOpen} onOpenChange={setEndDatePopoverOpen}>
                     <PopoverTrigger asChild>
                       <Button
                         variant="outline"
@@ -744,8 +751,10 @@ export default function EventFormV2({
                           if (duration > 0) {
                             setFormData({ ...formData, duration_minutes: duration, is_all_day: false });
                           }
+                          setEndDatePopoverOpen(false);
                         }}
                         className="bg-slate-900"
+                        disabled={(date) => date < new Date(new Date().setHours(0, 0, 0, 0))}
                       />
                     </PopoverContent>
                   </Popover>
@@ -862,7 +871,7 @@ export default function EventFormV2({
 
                     <div className="space-y-2">
                       <Label className="text-slate-200">Ends on (Optional)</Label>
-                      <Popover>
+                      <Popover open={recurringEndDatePopoverOpen} onOpenChange={setRecurringEndDatePopoverOpen}>
                         <PopoverTrigger asChild>
                           <Button
                             variant="outline"
@@ -876,8 +885,12 @@ export default function EventFormV2({
                           <Calendar
                             mode="single"
                             selected={formData.recurring_end_date}
-                            onSelect={(date) => setFormData({ ...formData, recurring_end_date: date })}
+                            onSelect={(date) => {
+                              setFormData({ ...formData, recurring_end_date: date });
+                              setRecurringEndDatePopoverOpen(false);
+                            }}
                             className="bg-slate-900"
+                            disabled={(date) => date < new Date(new Date().setHours(0, 0, 0, 0))}
                           />
                         </PopoverContent>
                       </Popover>
