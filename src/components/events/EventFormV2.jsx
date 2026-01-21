@@ -852,7 +852,7 @@ export default function EventFormV2({
                       <SelectTrigger className="bg-slate-800 border-slate-700 text-slate-300 hover:border-amber-500/50 transition-colors">
                         <SelectValue placeholder="Select platform" />
                       </SelectTrigger>
-                      <SelectContent className="bg-slate-800 border-slate-700 [&_[role=option]]:text-slate-300 [&_[role=option]]:bg-transparent [&_[role=option]]:border [&_[role=option]]:border-transparent [&_[role=option]:hover]:bg-transparent [&_[role=option]:hover]:border-amber-500 [&_[role=option]:focus]:bg-transparent [&_[role=option][data-state=checked]]:bg-transparent [&_[role=option][data-state=checked]]:text-slate-300 [&_[role=option][data-state=checked]]:border-transparent">
+                      <SelectContent className="bg-slate-800 border-slate-700 [&_[role=option]]:text-slate-300 [&_[role=option]]:bg-transparent [&_[role=option]]:border [&_[role=option]]:border-transparent [&_[role=option]:hover]:bg-transparent [&_[role=option]:hover]:border-amber-500 [&_[role=option]:focus]:bg-transparent [&_[role=option][data-state=checked]]:bg-transparent [&_[role=option][data-state=checked]]:text-slate-300">
                         <SelectItem value="zoom">Zoom</SelectItem>
                         <SelectItem value="google_meet">Google Meet</SelectItem>
                         <SelectItem value="teams">Microsoft Teams</SelectItem>
