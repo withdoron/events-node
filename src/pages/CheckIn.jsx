@@ -210,7 +210,7 @@ export default function CheckIn() {
                       <button
                         key={member.id}
                         onClick={() => handleUserSelect(member)}
-                        className="w-full p-4 text-left hover:bg-slate-700/50 transition-colors"
+                        className="w-full p-4 text-left border-2 border-transparent hover:border-amber-500 hover:bg-slate-700/50 transition-all rounded-lg"
                       >
                         <p className="font-medium text-slate-100">{member.name}</p>
                         <p className="text-sm text-slate-400">{member.email}</p>
