@@ -397,6 +397,7 @@ export default function EventFormV2({
     onSubmit(submitData, asDraft);
     if (!asDraft) {
       localStorage.removeItem("event_draft");
+      toast.success("Event published successfully! It's now visible to the public.");
     } else {
       toast.success("Event saved as draft. You can edit it later from your dashboard.");
     }
