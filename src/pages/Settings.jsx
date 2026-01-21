@@ -177,19 +177,19 @@ export default function Settings() {
   const isActive = organization?.subscription_status === "active";
 
   return (
-    <div className="min-h-screen bg-slate-950 py-8 px-4">
-      <div className="max-w-5xl mx-auto space-y-6">
+    <div className="min-h-screen bg-slate-950 py-4 sm:py-6 md:py-8 px-3 sm:px-4">
+      <div className="max-w-5xl mx-auto space-y-4 sm:space-y-6">
         {/* Header */}
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
-            <h1 className="text-3xl font-bold text-slate-100">Settings</h1>
-            <p className="text-slate-400 mt-1">Manage your organization profile and subscription</p>
+            <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-slate-100">Settings</h1>
+            <p className="text-xs sm:text-sm text-slate-400 mt-1">Manage your organization profile and subscription</p>
           </div>
           <Button
             variant="outline"
             size="sm"
             onClick={() => setShowDevOverride(!showDevOverride)}
-            className="border-purple-500/30 text-purple-400 hover:bg-purple-500/10"
+            className="border-purple-500/30 text-purple-400 hover:bg-purple-500/10 text-xs sm:text-sm w-full sm:w-auto"
           >
             🛠️ Dev Mode
           </Button>
@@ -205,7 +205,7 @@ export default function Settings() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+              <div className="grid grid-cols-2 gap-2">
                 {Object.entries(TIER_CONFIG).map(([key, config]) => {
                   const Icon = config.icon;
                   const isCurrent = currentTier === key;
@@ -220,22 +220,22 @@ export default function Settings() {
                       }}
                       disabled={updateMutation.isPending}
                       className={cn(
-                        "p-3 rounded-lg border-2 transition-all text-left cursor-pointer hover:scale-105",
+                        "p-2.5 sm:p-3 rounded-lg border-2 transition-all text-left cursor-pointer hover:scale-105",
                         isCurrent
                           ? "border-purple-500 bg-purple-500/20"
                           : "border-slate-700 hover:border-purple-500/50 hover:bg-slate-800",
                         updateMutation.isPending && "opacity-50 cursor-not-allowed"
                       )}
                     >
-                      <div className="flex items-center gap-2 mb-1">
-                        <Icon className="h-4 w-4 text-purple-400" />
-                        <span className="font-semibold text-slate-200 text-sm">
+                      <div className="flex items-center gap-1.5 sm:gap-2 mb-1">
+                        <Icon className="h-3 w-3 sm:h-4 sm:w-4 text-purple-400 flex-shrink-0" />
+                        <span className="font-semibold text-slate-200 text-xs sm:text-sm truncate">
                           {config.name}
                         </span>
                       </div>
                       <p className="text-xs text-slate-500">{config.price}</p>
                       {isCurrent && (
-                        <Badge className="mt-2 bg-purple-500 text-white text-xs">Current</Badge>
+                        <Badge className="mt-1.5 sm:mt-2 bg-purple-500 text-white text-xs">Current</Badge>
                       )}
                     </button>
                   );
@@ -256,53 +256,51 @@ export default function Settings() {
               Subscription Status
             </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="flex items-start justify-between flex-wrap gap-4">
-              <div>
-                <div className="flex items-center gap-3 mb-2">
-                  <Badge className={cn("text-white", tierConfig.color)}>
+          <CardContent className="space-y-3 sm:space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-2 sm:gap-3 mb-2 flex-wrap">
+                  <Badge className={cn("text-white text-xs", tierConfig.color)}>
                     {tierConfig.name} Tier
                   </Badge>
                   {isActive ? (
-                    <Badge className="bg-emerald-500/10 text-emerald-500 border-emerald-500/30">
+                    <Badge className="bg-emerald-500/10 text-emerald-500 border-emerald-500/30 text-xs">
                       ✅ Active
                     </Badge>
                   ) : (
-                    <Badge className="bg-red-500/10 text-red-500 border-red-500/30">
+                    <Badge className="bg-red-500/10 text-red-500 border-red-500/30 text-xs">
                       ⚠️ {organization?.subscription_status || "Inactive"}
                     </Badge>
                   )}
                 </div>
-                <p className="text-2xl font-bold text-slate-100">{tierConfig.price}</p>
+                <p className="text-xl sm:text-2xl font-bold text-slate-100">{tierConfig.price}</p>
                 {organization?.renewal_date && (
-                  <p className="text-sm text-slate-400 mt-1">
+                  <p className="text-xs sm:text-sm text-slate-400 mt-1">
                     Renewal Date: {new Date(organization.renewal_date).toLocaleDateString()}
                   </p>
                 )}
               </div>
 
-              <div className="flex gap-2">
-                <Button
-                  variant="outline"
-                  className="border-slate-700 text-slate-300 hover:bg-slate-800"
-                  onClick={() => window.open('https://hub.locallane.com/billing', '_blank')}
-                >
-                  <ExternalLink className="h-4 w-4 mr-2" />
-                  Manage Billing
-                </Button>
-              </div>
+              <Button
+                variant="outline"
+                className="border-slate-700 text-slate-300 hover:bg-slate-800 w-full sm:w-auto text-sm"
+                onClick={() => window.open('https://hub.locallane.com/billing', '_blank')}
+              >
+                <ExternalLink className="h-4 w-4 mr-2" />
+                Manage Billing
+              </Button>
             </div>
 
             <Separator className="bg-slate-800" />
 
             {/* Features */}
             <div>
-              <h4 className="text-sm font-semibold text-slate-300 mb-3">Active Features:</h4>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+              <h4 className="text-xs sm:text-sm font-semibold text-slate-300 mb-2 sm:mb-3">Active Features:</h4>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 sm:gap-2">
                 {tierConfig.features.map((feature, index) => (
-                  <div key={index} className="flex items-center gap-2 text-sm text-slate-400">
-                    <CheckCircle2 className="h-4 w-4 text-emerald-500 flex-shrink-0" />
-                    {feature}
+                  <div key={index} className="flex items-start gap-2 text-xs sm:text-sm text-slate-400">
+                    <CheckCircle2 className="h-3 w-3 sm:h-4 sm:w-4 text-emerald-500 flex-shrink-0 mt-0.5" />
+                    <span>{feature}</span>
                   </div>
                 ))}
               </div>
@@ -351,27 +349,27 @@ export default function Settings() {
                 .map(([key, config]) => {
                   const Icon = config.icon;
                   return (
-                    <div key={key} className="p-4 bg-slate-800/50 border border-slate-700 rounded-lg">
-                      <div className="flex items-start justify-between gap-4">
-                        <div className="flex-1">
-                          <div className="flex items-center gap-2 mb-2">
-                            <Icon className="h-5 w-5 text-amber-500" />
-                            <h4 className="font-semibold text-slate-100">{config.name} Tier</h4>
-                            <Badge className={cn("text-white", config.color)}>
+                    <div key={key} className="p-3 sm:p-4 bg-slate-800/50 border border-slate-700 rounded-lg">
+                      <div className="flex flex-col gap-3">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <Icon className="h-4 w-4 sm:h-5 sm:w-5 text-amber-500 flex-shrink-0" />
+                            <h4 className="font-semibold text-sm sm:text-base text-slate-100">{config.name} Tier</h4>
+                            <Badge className={cn("text-white text-xs", config.color)}>
                               {config.price}
                             </Badge>
                           </div>
-                          <ul className="space-y-1 text-sm text-slate-400">
-                            {config.features.slice(0, 5).map((feature, index) => (
-                              <li key={index} className="flex items-center gap-2">
-                                <CheckCircle2 className="h-3 w-3 text-emerald-500 flex-shrink-0" />
-                                {feature}
-                              </li>
-                            ))}
-                          </ul>
                         </div>
+                        <ul className="space-y-1 text-xs sm:text-sm text-slate-400">
+                          {config.features.slice(0, 5).map((feature, index) => (
+                            <li key={index} className="flex items-start gap-2">
+                              <CheckCircle2 className="h-3 w-3 text-emerald-500 flex-shrink-0 mt-0.5" />
+                              <span>{feature}</span>
+                            </li>
+                          ))}
+                        </ul>
                         <Button
-                          className="bg-amber-500 hover:bg-amber-400 text-black"
+                          className="bg-amber-500 hover:bg-amber-400 text-black w-full sm:w-auto text-sm"
                           onClick={() => window.open(`https://hub.locallane.com/pricing?target=${key}`, '_blank')}
                         >
                           Upgrade
@@ -386,42 +384,45 @@ export default function Settings() {
 
         {/* Organization Profile */}
         <Card className="bg-slate-900 border-slate-800">
-          <CardHeader className="flex flex-row items-center justify-between">
+          <CardHeader className="space-y-3">
             <div>
-              <CardTitle className="text-slate-100">Organization Profile</CardTitle>
-              <CardDescription className="text-slate-400">
+              <CardTitle className="text-base sm:text-lg text-slate-100">Organization Profile</CardTitle>
+              <CardDescription className="text-xs sm:text-sm text-slate-400 mt-1">
                 Manage your public organization information
               </CardDescription>
             </div>
             <Button
               variant={isEditing ? "default" : "outline"}
               onClick={() => isEditing ? handleSave() : setIsEditing(true)}
-              className={isEditing ? "bg-amber-500 hover:bg-amber-400 text-black" : "border-slate-700 text-slate-300"}
+              className={cn(
+                "w-full sm:w-auto text-sm",
+                isEditing ? "bg-amber-500 hover:bg-amber-400 text-black" : "border-slate-700 text-slate-300"
+              )}
               disabled={updateMutation.isPending}
             >
               {isEditing ? "Save Changes" : "Edit Profile"}
             </Button>
           </CardHeader>
-          <CardContent className="space-y-6">
+          <CardContent className="space-y-4 sm:space-y-6">
             {/* Logo */}
             <div className="space-y-2">
-              <Label className="text-slate-200">Organization Logo</Label>
-              <div className="flex items-center gap-4">
+              <Label className="text-xs sm:text-sm text-slate-200">Organization Logo</Label>
+              <div className="flex items-center gap-3 sm:gap-4">
                 {organization?.logo_url ? (
                   <img
                     src={organization.logo_url}
                     alt="Organization logo"
-                    className="h-20 w-20 rounded-lg object-cover border border-slate-700"
+                    className="h-16 w-16 sm:h-20 sm:w-20 rounded-lg object-cover border border-slate-700 flex-shrink-0"
                   />
                 ) : (
-                  <div className="h-20 w-20 rounded-lg bg-slate-800 border border-slate-700 flex items-center justify-center">
-                    <Upload className="h-8 w-8 text-slate-600" />
+                  <div className="h-16 w-16 sm:h-20 sm:w-20 rounded-lg bg-slate-800 border border-slate-700 flex items-center justify-center flex-shrink-0">
+                    <Upload className="h-6 w-6 sm:h-8 sm:w-8 text-slate-600" />
                   </div>
                 )}
-                <label className="cursor-pointer">
-                  <Button variant="outline" className="border-slate-700 text-slate-300" asChild>
+                <label className="cursor-pointer flex-1 sm:flex-initial">
+                  <Button variant="outline" className="border-slate-700 text-slate-300 w-full sm:w-auto text-xs sm:text-sm" asChild>
                     <span>
-                      <Upload className="h-4 w-4 mr-2" />
+                      <Upload className="h-3 w-3 sm:h-4 sm:w-4 mr-2" />
                       Upload New
                     </span>
                   </Button>
@@ -440,102 +441,102 @@ export default function Settings() {
 
             {/* Name */}
             <div className="space-y-2">
-              <Label className="text-slate-200">Organization Name</Label>
+              <Label className="text-xs sm:text-sm text-slate-200">Organization Name</Label>
               <Input
                 value={formData.name || ""}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                 disabled={!isEditing}
-                className="bg-slate-800 border-slate-700 text-slate-100 disabled:opacity-50"
+                className="bg-slate-800 border-slate-700 text-slate-100 disabled:opacity-50 text-sm"
               />
             </div>
 
             {/* Tagline */}
             <div className="space-y-2">
-              <Label className="text-slate-200">Tagline</Label>
+              <Label className="text-xs sm:text-sm text-slate-200">Tagline</Label>
               <Input
                 value={formData.tagline || ""}
                 onChange={(e) => setFormData({ ...formData, tagline: e.target.value })}
                 disabled={!isEditing}
                 placeholder="A short, catchy tagline"
-                className="bg-slate-800 border-slate-700 text-slate-100 disabled:opacity-50"
+                className="bg-slate-800 border-slate-700 text-slate-100 disabled:opacity-50 text-sm"
               />
             </div>
 
             {/* Description */}
             <div className="space-y-2">
-              <Label className="text-slate-200">Organization Bio</Label>
+              <Label className="text-xs sm:text-sm text-slate-200">Organization Bio</Label>
               <Textarea
                 value={formData.description || ""}
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                 disabled={!isEditing}
                 rows={4}
                 placeholder="Tell people about your organization..."
-                className="bg-slate-800 border-slate-700 text-slate-100 disabled:opacity-50 resize-none"
+                className="bg-slate-800 border-slate-700 text-slate-100 disabled:opacity-50 resize-none text-sm"
               />
             </div>
 
             <Separator className="bg-slate-800" />
 
             {/* Contact Info */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
               <div className="space-y-2">
-                <Label className="text-slate-200">Contact Email</Label>
+                <Label className="text-xs sm:text-sm text-slate-200">Contact Email</Label>
                 <Input
                   type="email"
                   value={formData.contact_email || ""}
                   onChange={(e) => setFormData({ ...formData, contact_email: e.target.value })}
                   disabled={!isEditing}
                   placeholder="hello@example.com"
-                  className="bg-slate-800 border-slate-700 text-slate-100 disabled:opacity-50"
+                  className="bg-slate-800 border-slate-700 text-slate-100 disabled:opacity-50 text-sm"
                 />
               </div>
               <div className="space-y-2">
-                <Label className="text-slate-200">Contact Phone</Label>
+                <Label className="text-xs sm:text-sm text-slate-200">Contact Phone</Label>
                 <Input
                   type="tel"
                   value={formData.contact_phone || ""}
                   onChange={(e) => setFormData({ ...formData, contact_phone: e.target.value })}
                   disabled={!isEditing}
                   placeholder="(555) 123-4567"
-                  className="bg-slate-800 border-slate-700 text-slate-100 disabled:opacity-50"
+                  className="bg-slate-800 border-slate-700 text-slate-100 disabled:opacity-50 text-sm"
                 />
               </div>
             </div>
 
             {/* Social Links */}
-            <div className="space-y-4">
+            <div className="space-y-3 sm:space-y-4">
               <div className="space-y-2">
-                <Label className="text-slate-200">Website URL</Label>
+                <Label className="text-xs sm:text-sm text-slate-200">Website URL</Label>
                 <Input
                   type="url"
                   value={formData.website_url || ""}
                   onChange={(e) => setFormData({ ...formData, website_url: e.target.value })}
                   disabled={!isEditing}
                   placeholder="https://example.com"
-                  className="bg-slate-800 border-slate-700 text-slate-100 disabled:opacity-50"
+                  className="bg-slate-800 border-slate-700 text-slate-100 disabled:opacity-50 text-sm"
                 />
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                 <div className="space-y-2">
-                  <Label className="text-slate-200">Instagram URL</Label>
+                  <Label className="text-xs sm:text-sm text-slate-200">Instagram URL</Label>
                   <Input
                     type="url"
                     value={formData.instagram_url || ""}
                     onChange={(e) => setFormData({ ...formData, instagram_url: e.target.value })}
                     disabled={!isEditing}
                     placeholder="https://instagram.com/..."
-                    className="bg-slate-800 border-slate-700 text-slate-100 disabled:opacity-50"
+                    className="bg-slate-800 border-slate-700 text-slate-100 disabled:opacity-50 text-sm"
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-slate-200">Facebook URL</Label>
+                  <Label className="text-xs sm:text-sm text-slate-200">Facebook URL</Label>
                   <Input
                     type="url"
                     value={formData.facebook_url || ""}
                     onChange={(e) => setFormData({ ...formData, facebook_url: e.target.value })}
                     disabled={!isEditing}
                     placeholder="https://facebook.com/..."
-                    className="bg-slate-800 border-slate-700 text-slate-100 disabled:opacity-50"
+                    className="bg-slate-800 border-slate-700 text-slate-100 disabled:opacity-50 text-sm"
                   />
                 </div>
               </div>
