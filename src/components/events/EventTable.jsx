@@ -1,5 +1,5 @@
 import { format } from "date-fns";
-import { Edit, Trash2, ExternalLink, MoreHorizontal, Eye, XCircle } from "lucide-react";
+import { Edit, Trash2, ExternalLink, MoreHorizontal, Eye, XCircle, Copy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -23,6 +23,7 @@ export default function EventTable({
   onEdit,
   onDelete,
   onCancel,
+  onDuplicate,
   onRetrySync,
   retryingIds = [],
 }) {
@@ -135,6 +136,13 @@ export default function EventTable({
                       >
                         <Edit className="h-4 w-4 mr-2" />
                         Edit
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        onClick={() => onDuplicate(event)}
+                        className="text-slate-300 focus:bg-slate-800 focus:text-slate-100 cursor-pointer"
+                      >
+                        <Copy className="h-4 w-4 mr-2" />
+                        Duplicate
                       </DropdownMenuItem>
                       {event.local_lane_url && (
                         <DropdownMenuItem
