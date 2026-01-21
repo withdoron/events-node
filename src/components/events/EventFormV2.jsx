@@ -541,9 +541,11 @@ export default function EventFormV2({
                       type="time"
                       value={formData.start_time}
                       onChange={(e) => setFormData({ ...formData, start_time: e.target.value })}
-                      className="bg-slate-800 border-slate-700 text-slate-100 pl-10 focus:border-amber-500 hover:border-amber-500/50 transition-colors cursor-pointer [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:inset-0 [&::-webkit-calendar-picker-indicator]:w-full [&::-webkit-calendar-picker-indicator]:h-full [&::-webkit-calendar-picker-indicator]:opacity-0 [&::-webkit-datetime-edit]:text-slate-100 [&::-webkit-datetime-edit-fields-wrapper]:text-slate-100 [&::-webkit-datetime-edit-hour-field]:text-slate-100 [&::-webkit-datetime-edit-minute-field]:text-slate-100 [&::-webkit-datetime-edit-ampm-field]:text-slate-100"
+                      className="bg-slate-800 border-slate-700 text-slate-200 pl-10 focus:border-amber-500 hover:border-amber-500/50 transition-colors cursor-pointer [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:inset-0 [&::-webkit-calendar-picker-indicator]:w-full [&::-webkit-calendar-picker-indicator]:h-full [&::-webkit-calendar-picker-indicator]:opacity-0 [&::-webkit-datetime-edit]:text-slate-200 [&::-webkit-datetime-edit-fields-wrapper]:text-slate-200 [&::-webkit-datetime-edit-hour-field]:text-slate-200 [&::-webkit-datetime-edit-minute-field]:text-slate-200 [&::-webkit-datetime-edit-ampm-field]:text-slate-200"
                       style={{
-                        colorScheme: 'dark'
+                        colorScheme: 'dark',
+                        backgroundColor: '#1e293b',
+                        color: '#e2e8f0'
                       }}
                     />
                   </div>
