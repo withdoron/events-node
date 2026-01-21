@@ -262,8 +262,7 @@ export default function RevenueDashboard() {
                     </div>
                   </div>
                   <Button
-                    variant="outline"
-                    className="w-full border-slate-700 text-slate-300 hover:bg-slate-800 text-xs sm:text-sm"
+                    className="w-full bg-amber-500 hover:bg-amber-400 text-slate-900 font-medium text-xs sm:text-sm"
                     onClick={() => window.open('https://hub.locallane.com/billing', '_blank')}
                   >
                     Manage Bank Account
