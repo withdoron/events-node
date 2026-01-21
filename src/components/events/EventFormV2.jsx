@@ -129,12 +129,13 @@ export default function EventFormV2({
   const [customDuration, setCustomDuration] = useState("");
   const [customAge, setCustomAge] = useState("");
   const [lastSaved, setLastSaved] = useState(null);
-  const [durationMode, setDurationMode] = useState("fixed"); // "fixed" or "end_time"
+  const [durationMode, setDurationMode] = useState(event ? "fixed" : "end_time"); // "fixed" or "end_time"
   const [endTime, setEndTime] = useState("");
   const [endDate, setEndDate] = useState(null);
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   const autoSaveTimer = useRef(null);
   const formRef = useRef(null);
+  const [isNewEvent, setIsNewEvent] = useState(!event);
 
   // Initialize custom states when loading an event
   useEffect(() => {
