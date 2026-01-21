@@ -814,18 +814,20 @@ export default function EventFormV2({
 
             {/* Location Options */}
             <div className="space-y-4">
-              <button
-                type="button"
-                onClick={() => setFormData({ ...formData, is_location_tbd: !formData.is_location_tbd })}
-                className={cn(
-                  "flex items-center gap-2 px-4 py-3 rounded-lg text-sm font-medium transition-all border",
-                  formData.is_location_tbd
-                    ? "bg-amber-500 text-slate-900 border-amber-500"
-                    : "bg-slate-800 text-slate-300 border-slate-700 hover:border-amber-500/50 hover:bg-slate-700"
-                )}
-              >
-                <span>Location TBD</span>
-              </button>
+              {!formData.is_virtual && (
+                <button
+                  type="button"
+                  onClick={() => setFormData({ ...formData, is_location_tbd: !formData.is_location_tbd })}
+                  className={cn(
+                    "flex items-center gap-2 px-4 py-3 rounded-lg text-sm font-medium transition-all border",
+                    formData.is_location_tbd
+                      ? "bg-amber-500 text-slate-900 border-amber-500"
+                      : "bg-slate-800 text-slate-300 border-slate-700 hover:border-amber-500/50 hover:bg-slate-700"
+                  )}
+                >
+                  <span>Location TBD</span>
+                </button>
+              )}
 
               {formData.is_virtual ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
