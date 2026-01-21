@@ -174,6 +174,10 @@ export default function EventFormV2({
       } else if (event.age_info) {
         setCustomAge(event.age_info);
       }
+      // Reset endDate when loading/opening form
+      setEndDate(null);
+      setEndTime("");
+      setDurationMode("fixed");
       setFormData({
         title: event.title || "",
         description: event.description || "",
