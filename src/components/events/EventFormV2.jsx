@@ -590,7 +590,7 @@ export default function EventFormV2({
                       }
                     }}
                     className={cn(
-                      "px-4 py-2 rounded-lg text-sm font-medium transition-all",
+                      "px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all",
                       durationMode === "fixed" && formData.duration_minutes === preset.minutes
                         ? "bg-amber-500 text-black"
                         : "bg-slate-800 text-slate-300 border border-slate-700 hover:border-amber-500"
