@@ -49,7 +49,7 @@ function Calendar({
         day_today: "bg-transparent text-slate-200 border border-amber-500 font-medium",
         day_outside:
           "day-outside text-slate-600 opacity-50 aria-selected:bg-amber-500/50 aria-selected:text-slate-900",
-        day_disabled: "text-slate-600 opacity-50",
+        day_disabled: "text-slate-600 opacity-50 cursor-not-allowed",
         day_range_middle:
           "aria-selected:bg-amber-500/20 aria-selected:text-slate-200",
         day_hidden: "invisible",
