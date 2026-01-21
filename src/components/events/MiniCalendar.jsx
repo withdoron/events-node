@@ -82,10 +82,10 @@ export default function MiniCalendar({ events = [] }) {
             <div
               key={day.toISOString()}
               className={cn(
-                "aspect-square flex flex-col items-center justify-center rounded-lg text-sm relative",
-                isToday(day) && "bg-amber-500/20 text-amber-500 font-bold",
-                !isToday(day) && isSameMonth(day, currentMonth) && "text-slate-300",
-                !isSameMonth(day, currentMonth) && "text-slate-600"
+                "aspect-square flex flex-col items-center justify-center rounded-lg text-sm relative border transition-colors",
+                isToday(day) && "bg-amber-500/20 text-amber-500 font-bold border-transparent",
+                !isToday(day) && isSameMonth(day, currentMonth) && "text-slate-300 border-transparent hover:border-amber-500",
+                !isSameMonth(day, currentMonth) && "text-slate-600 border-transparent"
               )}
             >
               <span>{format(day, "d")}</span>
