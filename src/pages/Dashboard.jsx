@@ -423,34 +423,38 @@ export default function Dashboard() {
 
         {/* Tier-Specific Widgets */}
         {hasFeature('revenue_dashboard') && (
-          <div className="bg-gradient-to-br from-amber-500/10 to-amber-500/5 border border-amber-500/30 rounded-xl p-4 sm:p-6">
-            <div className="flex flex-col gap-4">
-              <div className="flex items-center gap-2">
-                <DollarSign className="h-4 w-4 sm:h-5 sm:w-5 text-amber-500" />
-                <h3 className="text-base sm:text-lg font-bold text-slate-100">Punch Pass Earnings</h3>
-              </div>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
-                <div>
-                  <p className="text-xs sm:text-sm text-slate-400">This Month</p>
-                  <p className="text-xl sm:text-2xl font-bold text-amber-500">$1,240</p>
+          <Link to={createPageUrl('RevenueDashboard')} className="block">
+            <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 sm:p-6 hover:border-amber-500 transition-colors">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2 sm:gap-3 flex-1 min-w-0">
+                  <div className="p-2 bg-slate-800 rounded-lg flex-shrink-0">
+                    <DollarSign className="h-4 w-4 sm:h-5 sm:w-5 text-slate-300" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="text-sm sm:text-base md:text-lg font-bold text-slate-100">Punch Pass Earnings</h3>
+                    <div className="flex items-center gap-3 sm:gap-6 mt-1 flex-wrap">
+                      <div>
+                        <p className="text-xs text-slate-400">This Month</p>
+                        <p className="text-base sm:text-xl font-bold text-amber-500">$1,240</p>
+                      </div>
+                      <div>
+                        <p className="text-xs text-slate-400">Your Share (85%)</p>
+                        <p className="text-base sm:text-xl font-bold text-slate-100">$1,054</p>
+                      </div>
+                      <div>
+                        <p className="text-xs text-slate-400">Next Payout</p>
+                        <p className="text-xs font-medium text-emerald-500">Jan 24, 2026</p>
+                      </div>
+                    </div>
+                  </div>
                 </div>
-                <div>
-                  <p className="text-xs sm:text-sm text-slate-400">Your Share (85%)</p>
-                  <p className="text-xl sm:text-2xl font-bold text-slate-100">$1,054</p>
-                </div>
-                <div className="col-span-2 sm:col-span-1">
-                  <p className="text-xs sm:text-sm text-slate-400">Next Payout</p>
-                  <p className="text-xs sm:text-sm font-medium text-emerald-500">Jan 24, 2026</p>
-                </div>
-              </div>
-              <Link to={createPageUrl('RevenueDashboard')} className="w-full sm:w-auto">
-                <Button className="bg-amber-500 hover:bg-amber-400 text-black w-full sm:w-auto text-sm">
+                <Button className="bg-amber-500 hover:bg-amber-400 text-black text-xs sm:text-sm px-3 sm:px-4">
                   View Revenue
                   <ArrowUpRight className="h-4 w-4 ml-2" />
                 </Button>
-              </Link>
+              </div>
             </div>
-          </div>
+          </Link>
         )}
 
         {/* Settings Tile */}
