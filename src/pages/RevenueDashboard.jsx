@@ -138,11 +138,11 @@ export default function RevenueDashboard() {
         </div>
 
         {/* Tabs */}
-        <Tabs defaultValue="overview" className="space-y-4">
-          <TabsList className="bg-slate-900 border border-slate-800">
-            <TabsTrigger value="overview">Overview</TabsTrigger>
-            <TabsTrigger value="transactions">Transactions</TabsTrigger>
-            <TabsTrigger value="payouts">Payouts</TabsTrigger>
+        <Tabs defaultValue="overview" className="space-y-3 sm:space-y-4">
+          <TabsList className="bg-slate-900 border border-slate-800 grid w-full grid-cols-3">
+            <TabsTrigger value="overview" className="text-xs sm:text-sm">Overview</TabsTrigger>
+            <TabsTrigger value="transactions" className="text-xs sm:text-sm">Transactions</TabsTrigger>
+            <TabsTrigger value="payouts" className="text-xs sm:text-sm">Payouts</TabsTrigger>
           </TabsList>
 
           {/* Overview Tab */}
