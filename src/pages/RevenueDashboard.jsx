@@ -146,15 +146,15 @@ export default function RevenueDashboard() {
           </TabsList>
 
           {/* Overview Tab */}
-          <TabsContent value="overview" className="space-y-4">
+          <TabsContent value="overview" className="space-y-3 sm:space-y-4">
             <Card className="bg-slate-900 border-slate-800">
               <CardHeader>
-                <div className="flex items-center justify-between">
-                  <CardTitle className="text-slate-100">Revenue Over Time</CardTitle>
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-4">
+                  <CardTitle className="text-sm sm:text-base text-slate-100">Revenue Over Time</CardTitle>
                   <select
                     value={timeRange}
                     onChange={(e) => setTimeRange(e.target.value)}
-                    className="bg-slate-800 border-slate-700 text-slate-300 text-sm rounded-md px-3 py-1"
+                    className="bg-slate-800 border-slate-700 text-slate-300 text-xs sm:text-sm rounded-md px-2 sm:px-3 py-1"
                   >
                     <option value="3months">Last 3 months</option>
                     <option value="6months">Last 6 months</option>
@@ -163,11 +163,11 @@ export default function RevenueDashboard() {
                 </div>
               </CardHeader>
               <CardContent>
-                <ResponsiveContainer width="100%" height={300}>
+                <ResponsiveContainer width="100%" height={250}>
                   <LineChart data={mockRevenueData}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
-                    <XAxis dataKey="month" stroke="#94a3b8" />
-                    <YAxis stroke="#94a3b8" />
+                    <XAxis dataKey="month" stroke="#94a3b8" fontSize={12} />
+                    <YAxis stroke="#94a3b8" fontSize={12} />
                     <Tooltip 
                       contentStyle={{ 
                         backgroundColor: '#1e293b', 
