@@ -495,9 +495,7 @@ export default function EventFormV2({
                     <Button
                       variant="outline"
                       className={cn(
-                        "w-full justify-start text-left bg-slate-800 border-slate-700 hover:bg-slate-700 hover:border-amber-500/50 transition-colors",
-                        !formData.start_date && "text-slate-500",
-                        formData.start_date && "text-slate-100"
+                        "w-full justify-start text-left bg-slate-800 border-slate-700 hover:bg-slate-700 hover:border-amber-500/50 transition-colors text-slate-200"
                       )}
                     >
                       <CalendarIcon className="mr-2 h-4 w-4 text-slate-100" />
@@ -650,9 +648,7 @@ export default function EventFormV2({
                           <Button
                             variant="outline"
                             className={cn(
-                              "w-full justify-start text-left bg-slate-800 border-slate-700 hover:bg-slate-700 hover:border-amber-500/50 transition-colors",
-                              !endDate && "text-slate-500",
-                              endDate && "text-slate-100"
+                              "w-full justify-start text-left bg-slate-800 border-slate-700 hover:bg-slate-700 hover:border-amber-500/50 transition-colors text-slate-200"
                             )}
                           >
                             <CalendarIcon className="mr-2 h-4 w-4 text-slate-100" />
@@ -779,7 +775,7 @@ export default function EventFormV2({
                         <PopoverTrigger asChild>
                           <Button
                             variant="outline"
-                            className="w-full justify-start text-left bg-slate-800 border-slate-700 hover:bg-slate-700 hover:border-amber-500/50 transition-colors"
+                            className="w-full justify-start text-left bg-slate-800 border-slate-700 hover:bg-slate-700 hover:border-amber-500/50 transition-colors text-slate-200"
                           >
                             <CalendarIcon className="mr-2 h-4 w-4" />
                             {formData.recurring_end_date ? format(formData.recurring_end_date, "PPP") : "Select end date"}
