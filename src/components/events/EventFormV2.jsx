@@ -849,10 +849,10 @@ export default function EventFormV2({
                       value={formData.virtual_platform}
                       onValueChange={(value) => setFormData({ ...formData, virtual_platform: value })}
                     >
-                      <SelectTrigger className="bg-slate-800 border-slate-700 text-slate-100 hover:border-amber-500/50 transition-colors">
+                      <SelectTrigger className="bg-slate-800 border-slate-700 text-slate-300 hover:border-amber-500/50 transition-colors">
                         <SelectValue placeholder="Select platform" />
                       </SelectTrigger>
-                      <SelectContent className="bg-slate-800 border-slate-700">
+                      <SelectContent className="bg-slate-800 border-slate-700 [&_[role=option]]:text-slate-300 [&_[role=option]:hover]:bg-amber-500/10 [&_[role=option]:hover]:text-amber-500 [&_[role=option][data-state=checked]]:bg-amber-500/10 [&_[role=option][data-state=checked]]:text-amber-500">
                         <SelectItem value="zoom">Zoom</SelectItem>
                         <SelectItem value="google_meet">Google Meet</SelectItem>
                         <SelectItem value="teams">Microsoft Teams</SelectItem>
