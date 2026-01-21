@@ -13,10 +13,13 @@ import {
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import EventDetailsDialog from "@/components/events/EventDetailsDialog";
 
 export default function MiniCalendar({ events = [] }) {
   const [currentMonth, setCurrentMonth] = useState(new Date());
   const [selectedDate, setSelectedDate] = useState(new Date());
+  const [detailsDialogOpen, setDetailsDialogOpen] = useState(false);
+  const [viewingEvent, setViewingEvent] = useState(null);
 
   const monthStart = startOfMonth(currentMonth);
   const monthEnd = endOfMonth(currentMonth);
@@ -114,9 +117,13 @@ export default function MiniCalendar({ events = [] }) {
         {getEventsForDay(selectedDate).length > 0 ? (
           <div className="space-y-2">
             {getEventsForDay(selectedDate).map((event) => (
-              <div
+              <button
                 key={event.id}
-                className="flex items-center gap-3 p-2 rounded-lg hover:bg-slate-800 transition-colors"
+                onClick={() => {
+                  setViewingEvent(event);
+                  setDetailsDialogOpen(true);
+                }}
+                className="flex items-center gap-3 p-2 rounded-lg border border-transparent hover:border-amber-500 hover:bg-slate-800 transition-colors w-full text-left"
               >
                 <div className="h-2 w-2 rounded-full bg-amber-500 flex-shrink-0" />
                 <div className="min-w-0 flex-1">
@@ -127,7 +134,7 @@ export default function MiniCalendar({ events = [] }) {
                     {format(new Date(event.start_date), "h:mm a")}
                   </p>
                 </div>
-              </div>
+              </button>
             ))}
           </div>
         ) : (
@@ -136,6 +143,13 @@ export default function MiniCalendar({ events = [] }) {
           </p>
         )}
       </div>
+
+      {/* Event Details Dialog */}
+      <EventDetailsDialog
+        open={detailsDialogOpen}
+        onOpenChange={setDetailsDialogOpen}
+        event={viewingEvent}
+      />
     </div>
   );
 }
