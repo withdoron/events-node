@@ -22,6 +22,16 @@ import MiniCalendar from "@/components/events/MiniCalendar";
 import EventTable from "@/components/events/EventTable";
 import EventFormV2 from "@/components/events/EventFormV2";
 import DeleteEventDialog from "@/components/events/DeleteEventDialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 export default function Dashboard() {
   const [formOpen, setFormOpen] = useState(false);
@@ -30,6 +40,8 @@ export default function Dashboard() {
   const [eventToDelete, setEventToDelete] = useState(null);
   const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
   const [eventToCancel, setEventToCancel] = useState(null);
+  const [duplicateAlertOpen, setDuplicateAlertOpen] = useState(false);
+  const [eventToDuplicate, setEventToDuplicate] = useState(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [filterStatus, setFilterStatus] = useState("all");
   const [retryingIds, setRetryingIds] = useState([]);
@@ -238,6 +250,34 @@ export default function Dashboard() {
     },
   });
 
+  // Duplicate event mutation
+  const duplicateMutation = useMutation({
+    mutationFn: async (event) => {
+      // Create a copy with draft status and no sync data
+      const { id, created_date, updated_date, created_by, sync_status, sync_id, last_synced_at, sync_error, local_lane_url, rsvp_count, recurring_series_id, ...eventData } = event;
+      
+      const duplicatedEvent = await base44.entities.Event.create({
+        ...eventData,
+        title: `${event.title} (Copy)`,
+        status: "draft",
+        sync_status: "not_synced",
+      });
+      
+      return duplicatedEvent;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["events"] });
+      setDuplicateAlertOpen(false);
+      setEventToDuplicate(null);
+      toast.success("Event duplicated as draft!");
+    },
+    onError: () => {
+      toast.error("Failed to duplicate event");
+      setDuplicateAlertOpen(false);
+      setEventToDuplicate(null);
+    },
+  });
+
   // Handle form submit
   const handleFormSubmit = (eventData, asDraft) => {
     if (editingEvent) {
@@ -263,6 +303,12 @@ export default function Dashboard() {
   const handleCancel = (event) => {
     setEventToCancel(event);
     setCancelDialogOpen(true);
+  };
+
+  // Handle duplicate
+  const handleDuplicate = (event) => {
+    setEventToDuplicate(event);
+    setDuplicateAlertOpen(true);
   };
 
   // Handle retry sync
@@ -510,6 +556,7 @@ export default function Dashboard() {
               onEdit={handleEdit}
               onDelete={handleDelete}
               onCancel={handleCancel}
+              onDuplicate={handleDuplicate}
               onRetrySync={handleRetrySync}
               retryingIds={retryingIds}
             />
@@ -579,6 +626,30 @@ export default function Dashboard() {
         description="Are you sure you want to cancel this event? Attendees will be notified, punch passes will be refunded, and the event will be marked as cancelled on Local Lane."
         confirmText="Cancel Event"
       />
+
+      {/* Duplicate Confirmation Alert */}
+      <AlertDialog open={duplicateAlertOpen} onOpenChange={setDuplicateAlertOpen}>
+        <AlertDialogContent className="bg-slate-900 border-slate-800">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="text-slate-100">Duplicate Event</AlertDialogTitle>
+            <AlertDialogDescription className="text-slate-400">
+              The duplicated event will be created as a <span className="font-medium text-amber-500">draft</span> and will remain <span className="font-medium text-amber-500">hidden</span> until you publish it. This prevents sync conflicts with Local Lane.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="bg-transparent border-slate-700 text-slate-300 hover:bg-slate-800">
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => duplicateMutation.mutate(eventToDuplicate)}
+              disabled={duplicateMutation.isPending}
+              className="bg-amber-500 hover:bg-amber-400 text-black"
+            >
+              {duplicateMutation.isPending ? "Duplicating..." : "Duplicate as Draft"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
