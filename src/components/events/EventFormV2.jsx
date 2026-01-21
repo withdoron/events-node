@@ -1096,7 +1096,18 @@ export default function EventFormV2({
             {/* Punch Pass */}
             {hasFeature('punch_pass') ? (
               <div className="space-y-3">
-                <div className="flex items-center gap-3 p-4 bg-slate-800/50 border border-slate-700 rounded-xl hover:border-amber-500/50 transition-colors cursor-pointer">
+                <div 
+                  onClick={() => {
+                    const checked = !formData.punch_pass_eligible;
+                    const updates = { punch_pass_eligible: checked };
+                    // If enabling punch pass and pricing is free, change to single_price
+                    if (checked && formData.pricing_type === "free") {
+                      updates.pricing_type = "single_price";
+                    }
+                    setFormData({ ...formData, ...updates });
+                  }}
+                  className="flex items-center gap-3 p-4 bg-slate-800/50 border border-slate-700 rounded-xl hover:border-amber-500/50 transition-colors cursor-pointer"
+                >
                   <Checkbox
                     id="punch_pass"
                     checked={formData.punch_pass_eligible}
