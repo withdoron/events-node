@@ -653,36 +653,38 @@ export default function EventFormV2({
               )}
               </div>
 
-              {/* Ends on (Optional) - moved here */}
-              <div className="space-y-2">
-              <Label className="text-slate-200">Ends on (Optional)</Label>
-              <Popover>
-                <PopoverTrigger asChild>
-                  <Button
-                    variant="outline"
-                    className="w-full justify-start text-left bg-slate-800 border-slate-700 hover:bg-slate-700 hover:border-amber-500/50 transition-colors text-slate-200"
-                  >
-                    <CalendarIcon className="mr-2 h-4 w-4 text-slate-100" />
-                    {endDate ? format(endDate, "PPP") : "Same day"}
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-auto p-0 bg-slate-900 border-slate-700">
-                  <Calendar
-                    mode="single"
-                    selected={endDate}
-                    onSelect={(date) => {
-                      setEndDate(date);
-                      setDurationMode("end_time");
-                      const duration = calculateDurationFromEndTime();
-                      if (duration > 0) {
-                        setFormData({ ...formData, duration_minutes: duration, is_all_day: false });
-                      }
-                    }}
-                    className="bg-slate-900"
-                  />
-                </PopoverContent>
-              </Popover>
-              </div>
+              {/* Ends on (Optional) - only show when using end time mode */}
+              {durationMode === "end_time" && (
+                <div className="space-y-2">
+                  <Label className="text-slate-200">Ends on (Optional)</Label>
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <Button
+                        variant="outline"
+                        className="w-full justify-start text-left bg-slate-800 border-slate-700 hover:bg-slate-700 hover:border-amber-500/50 transition-colors text-slate-200"
+                      >
+                        <CalendarIcon className="mr-2 h-4 w-4 text-slate-100" />
+                        {endDate ? format(endDate, "PPP") : "Same day"}
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0 bg-slate-900 border-slate-700">
+                      <Calendar
+                        mode="single"
+                        selected={endDate}
+                        onSelect={(date) => {
+                          setEndDate(date);
+                          setDurationMode("end_time");
+                          const duration = calculateDurationFromEndTime();
+                          if (duration > 0) {
+                            setFormData({ ...formData, duration_minutes: duration, is_all_day: false });
+                          }
+                        }}
+                        className="bg-slate-900"
+                      />
+                    </PopoverContent>
+                  </Popover>
+                </div>
+              )}
 
               {/* Duration section wrapper */}
               <div className="space-y-4">
