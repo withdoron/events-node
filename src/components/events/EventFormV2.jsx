@@ -1329,25 +1329,24 @@ export default function EventFormV2({
           <div className="flex justify-end gap-3 pt-4 border-t border-slate-800">
             <Button
               type="button"
-              variant="outline"
+              variant="ghost"
               onClick={() => onOpenChange(false)}
-              className="border-slate-600 text-slate-300 hover:bg-slate-800 hover:border-amber-500/50"
+              className="bg-transparent border-none text-slate-400 hover:text-slate-300 hover:underline px-8 py-3"
             >
               Cancel
             </Button>
             <Button
               type="button"
-              variant="outline"
               onClick={() => handleSubmit(true)}
               disabled={isSubmitting}
-              className="border-slate-600 text-slate-300 hover:bg-slate-800 hover:border-amber-500/50"
+              className="bg-transparent border border-slate-600 text-slate-200 hover:bg-slate-800 hover:border-slate-500 px-8 py-3"
             >
               Save as Draft
             </Button>
             <Button
               onClick={() => handleSubmit(false)}
               disabled={isSubmitting}
-              className="bg-amber-500 hover:bg-amber-400 text-black font-bold px-8"
+              className="bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold px-8 py-3"
             >
               {isSubmitting ? (
                 <>
