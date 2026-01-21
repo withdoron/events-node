@@ -321,35 +321,35 @@ export default function RevenueDashboard() {
           <TabsContent value="payouts">
             <Card className="bg-slate-900 border-slate-800">
               <CardHeader>
-                <CardTitle className="text-slate-100">Payout Schedule</CardTitle>
-                <CardDescription className="text-slate-400">
+                <CardTitle className="text-sm sm:text-base text-slate-100">Payout Schedule</CardTitle>
+                <CardDescription className="text-xs sm:text-sm text-slate-400">
                   Upcoming and past payouts
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="space-y-4">
-                  <div className="p-4 bg-emerald-500/10 border border-emerald-500/30 rounded-lg">
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="text-sm font-medium text-emerald-500">Next Payout</span>
+                <div className="space-y-3 sm:space-y-4">
+                  <div className="p-3 sm:p-4 bg-emerald-500/10 border border-emerald-500/30 rounded-lg">
+                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-2 mb-2">
+                      <span className="text-xs sm:text-sm font-medium text-emerald-500">Next Payout</span>
                       <span className="text-xs text-slate-400">Friday, Jan 24, 2026</span>
                     </div>
-                    <div className="text-2xl font-bold text-slate-100">${thisMonth.payoutAmount.toFixed(2)}</div>
+                    <div className="text-xl sm:text-2xl font-bold text-slate-100">${thisMonth.payoutAmount.toFixed(2)}</div>
                     <p className="text-xs text-slate-500 mt-1">Based on {thisMonth.transactions} transactions this month</p>
                   </div>
 
                   <div className="space-y-2">
-                    <h4 className="text-sm font-medium text-slate-300">Past Payouts</h4>
+                    <h4 className="text-xs sm:text-sm font-medium text-slate-300">Past Payouts</h4>
                     {[
                       { date: "Jan 17, 2026", amount: 890.50 },
                       { date: "Jan 10, 2026", amount: 1120.75 },
                       { date: "Jan 3, 2026", amount: 945.25 },
                     ].map((payout, i) => (
-                      <div key={i} className="flex items-center justify-between p-3 bg-slate-800/50 rounded-lg">
-                        <div className="flex items-center gap-3">
-                          <Calendar className="h-4 w-4 text-slate-500" />
-                          <span className="text-sm text-slate-300">{payout.date}</span>
+                      <div key={i} className="flex items-center justify-between p-2 sm:p-3 bg-slate-800/50 rounded-lg">
+                        <div className="flex items-center gap-2 sm:gap-3">
+                          <Calendar className="h-3 w-3 sm:h-4 sm:w-4 text-slate-500 flex-shrink-0" />
+                          <span className="text-xs sm:text-sm text-slate-300">{payout.date}</span>
                         </div>
-                        <span className="text-sm font-medium text-slate-100">${payout.amount.toFixed(2)}</span>
+                        <span className="text-xs sm:text-sm font-medium text-slate-100">${payout.amount.toFixed(2)}</span>
                       </div>
                     ))}
                   </div>
