@@ -535,20 +535,13 @@ export default function EventFormV2({
               {!formData.is_all_day && (
                 <div className="space-y-2">
                   <Label className="text-slate-200">Start Time</Label>
-                  <div 
-                    className="relative cursor-pointer"
-                    onClick={(e) => {
-                      if (e.target.tagName !== 'INPUT') {
-                        e.currentTarget.querySelector('input').showPicker();
-                      }
-                    }}
-                  >
+                  <div className="relative">
                     <Clock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-100 pointer-events-none z-10" />
                     <Input
                       type="time"
                       value={formData.start_time}
                       onChange={(e) => setFormData({ ...formData, start_time: e.target.value })}
-                      className="bg-slate-800 border-slate-700 text-slate-100 pl-10 focus:border-amber-500 hover:border-amber-500/50 transition-colors cursor-pointer [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-0 [&::-webkit-datetime-edit]:text-slate-100 [&::-webkit-datetime-edit-fields-wrapper]:text-slate-100 [&::-webkit-datetime-edit-hour-field]:text-slate-100 [&::-webkit-datetime-edit-minute-field]:text-slate-100 [&::-webkit-datetime-edit-ampm-field]:text-slate-100"
+                      className="bg-slate-800 border-slate-700 text-slate-100 pl-10 focus:border-amber-500 hover:border-amber-500/50 transition-colors cursor-pointer [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:inset-0 [&::-webkit-calendar-picker-indicator]:w-full [&::-webkit-calendar-picker-indicator]:h-full [&::-webkit-calendar-picker-indicator]:opacity-0 [&::-webkit-datetime-edit]:text-slate-100 [&::-webkit-datetime-edit-fields-wrapper]:text-slate-100 [&::-webkit-datetime-edit-hour-field]:text-slate-100 [&::-webkit-datetime-edit-minute-field]:text-slate-100 [&::-webkit-datetime-edit-ampm-field]:text-slate-100"
                       style={{
                         colorScheme: 'dark'
                       }}
