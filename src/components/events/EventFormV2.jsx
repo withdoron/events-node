@@ -688,23 +688,43 @@ export default function EventFormV2({
 
               {/* Duration section wrapper */}
               <div className="space-y-4">
-                {/* This event repeats - moved here */}
-                {hasFeature('recurring') ? (
-                  <div 
-                    onClick={() => setFormData({ ...formData, is_recurring: !formData.is_recurring })}
-                    className="flex items-center justify-between p-4 bg-slate-800/50 border border-slate-700 rounded-xl mt-2 hover:border-amber-500/50 transition-colors cursor-pointer"
-                  >
-                    <div className="flex-1 pointer-events-none">
-                      <Label className="text-slate-200 font-medium">This event repeats</Label>
-                      <p className="text-slate-400 text-sm">Create multiple event instances on a schedule</p>
-                    </div>
-                    <Switch
-                      checked={formData.is_recurring}
-                      onCheckedChange={(checked) => setFormData({ ...formData, is_recurring: checked })}
-                      className="data-[state=checked]:bg-amber-500"
-                    />
-                  </div>
-                ) : (
+                  {/* This event repeats - moved here */}
+                  {hasFeature('recurring') ? (
+                    <>
+                      <div 
+                        onClick={() => {
+                          if (!endDate || (endDate && formData.start_date && endDate.toDateString() === formData.start_date.toDateString())) {
+                            setFormData({ ...formData, is_recurring: !formData.is_recurring });
+                          }
+                        }}
+                        className={cn(
+                          "flex items-center justify-between p-4 bg-slate-800/50 border border-slate-700 rounded-xl mt-2 transition-colors",
+                          endDate && formData.start_date && endDate.toDateString() !== formData.start_date.toDateString()
+                            ? "opacity-50 cursor-not-allowed"
+                            : "hover:border-amber-500/50 cursor-pointer"
+                        )}
+                      >
+                        <div className="flex-1 pointer-events-none">
+                          <Label className="text-slate-200 font-medium">This event repeats</Label>
+                          <p className="text-slate-400 text-sm">Create multiple event instances on a schedule</p>
+                        </div>
+                        <Switch
+                          checked={formData.is_recurring}
+                          disabled={endDate && formData.start_date && endDate.toDateString() !== formData.start_date.toDateString()}
+                          onCheckedChange={(checked) => setFormData({ ...formData, is_recurring: checked })}
+                          className="data-[state=checked]:bg-amber-500"
+                        />
+                      </div>
+                      {endDate && formData.start_date && endDate.toDateString() !== formData.start_date.toDateString() && (
+                        <div className="p-3 bg-amber-500/10 border border-amber-500/30 rounded-lg">
+                          <p className="text-xs text-amber-500">
+                            <AlertCircle className="h-3 w-3 inline mr-1" />
+                            Events with different start and end dates cannot be repeated. You can duplicate this event after creating it.
+                          </p>
+                        </div>
+                      )}
+                    </>
+                  ) : (
                   <div className="relative pt-2">
                     <div className="flex items-center gap-3 opacity-50">
                       <Checkbox id="recurring-locked" disabled />
