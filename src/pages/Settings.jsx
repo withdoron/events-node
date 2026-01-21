@@ -282,8 +282,7 @@ export default function Settings() {
               </div>
 
               <Button
-                variant="outline"
-                className="border-slate-700 text-slate-300 hover:bg-slate-800 w-full sm:w-auto text-sm"
+                className="bg-amber-500 hover:bg-amber-400 text-black w-full sm:w-auto text-sm font-medium"
                 onClick={() => window.open('https://hub.locallane.com/billing', '_blank')}
               >
                 <ExternalLink className="h-4 w-4 mr-2" />
@@ -392,11 +391,10 @@ export default function Settings() {
               </CardDescription>
             </div>
             <Button
-              variant={isEditing ? "default" : "outline"}
               onClick={() => isEditing ? handleSave() : setIsEditing(true)}
               className={cn(
-                "w-full sm:w-auto text-sm",
-                isEditing ? "bg-amber-500 hover:bg-amber-400 text-black" : "border-slate-700 text-slate-300"
+                "w-full sm:w-auto text-sm font-medium",
+                isEditing ? "bg-slate-700 hover:bg-slate-600 text-slate-100" : "bg-amber-500 hover:bg-amber-400 text-black"
               )}
               disabled={updateMutation.isPending}
             >
@@ -420,7 +418,7 @@ export default function Settings() {
                   </div>
                 )}
                 <label className="cursor-pointer flex-1 sm:flex-initial">
-                  <Button variant="outline" className="border-slate-700 text-slate-300 w-full sm:w-auto text-xs sm:text-sm" asChild>
+                  <Button className="bg-amber-500 hover:bg-amber-400 text-black w-full sm:w-auto text-xs sm:text-sm font-medium" asChild>
                     <span>
                       <Upload className="h-3 w-3 sm:h-4 sm:w-4 mr-2" />
                       Upload New
