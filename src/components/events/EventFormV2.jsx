@@ -1118,8 +1118,7 @@ export default function EventFormV2({
             {hasFeature('punch_pass') ? (
               <div className="space-y-3">
                 <div 
-                  onClick={(e) => {
-                    e.stopPropagation();
+                  onClick={() => {
                     const checked = !formData.punch_pass_eligible;
                     const updates = { punch_pass_eligible: checked };
                     // If enabling punch pass and pricing is free, clear pricing type
@@ -1128,27 +1127,24 @@ export default function EventFormV2({
                     }
                     setFormData({ ...formData, ...updates });
                   }}
-                  className="flex items-center gap-3 p-4 bg-slate-800/50 border border-slate-700 rounded-xl hover:border-amber-500/50 transition-colors cursor-pointer"
+                  className="flex items-center justify-between p-4 bg-slate-800/50 border border-slate-700 rounded-xl hover:border-amber-500/50 transition-colors cursor-pointer"
                 >
-                  <Checkbox
-                    id="punch_pass"
+                  <div className="flex-1 pointer-events-none">
+                    <Label className="text-slate-200 font-medium">Punch Pass Eligible</Label>
+                    <p className="text-slate-400 text-sm">This event accepts Punch Pass payments</p>
+                  </div>
+                  <Switch
                     checked={formData.punch_pass_eligible}
                     onCheckedChange={(checked) => {
                       const updates = { punch_pass_eligible: checked };
-                      // If enabling punch pass and pricing is free, change to single_price
+                      // If enabling punch pass and pricing is free, clear pricing type
                       if (checked && formData.pricing_type === "free") {
-                        updates.pricing_type = "single_price";
+                        updates.pricing_type = "";
                       }
                       setFormData({ ...formData, ...updates });
                     }}
-                    className={formData.punch_pass_eligible ? "[&>span]:bg-green-500 [&>span]:border-green-500" : ""}
+                    className="data-[state=checked]:bg-amber-500"
                   />
-                  <div className="flex-1 pointer-events-none">
-                    <Label htmlFor="punch_pass" className="text-slate-200 font-medium">
-                      Punch Pass Eligible
-                    </Label>
-                    <p className="text-slate-400 text-sm">This event accepts Punch Pass payments</p>
-                  </div>
                 </div>
                 {formData.punch_pass_eligible && (
                   <div className="pl-4">
