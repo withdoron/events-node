@@ -1476,10 +1476,10 @@ export default function EventFormV2({
               {isSubmitting ? (
                 <>
                   <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                  Publishing...
+                  {event ? "Publishing Update..." : "Publishing..."}
                 </>
               ) : (
-                "Publish Event"
+                event ? "Publish Update" : "Publish Event"
               )}
             </Button>
           </div>
