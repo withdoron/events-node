@@ -194,46 +194,46 @@ export default function RevenueDashboard() {
               </CardContent>
             </Card>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-2">
               <Card className="bg-slate-900 border-slate-800">
                 <CardHeader>
-                  <CardTitle className="text-slate-100">How Punch Pass Works</CardTitle>
+                  <CardTitle className="text-sm sm:text-base text-slate-100">How Punch Pass Works</CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-3 text-sm text-slate-400">
-                  <div className="flex items-start gap-3">
-                    <div className="w-8 h-8 rounded-full bg-amber-500/10 flex items-center justify-center flex-shrink-0">
-                      <span className="text-amber-500 font-bold">1</span>
+                <CardContent className="space-y-3 text-xs sm:text-sm text-slate-400">
+                  <div className="flex items-start gap-2 sm:gap-3">
+                    <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-full bg-amber-500/10 flex items-center justify-center flex-shrink-0">
+                      <span className="text-amber-500 font-bold text-xs sm:text-sm">1</span>
                     </div>
                     <div>
-                      <p className="text-slate-300 font-medium">User buys Punch Pass on hub</p>
-                      <p className="text-xs">Example: 20-pack for $20 (20 punches)</p>
+                      <p className="text-slate-300 font-medium text-xs sm:text-sm">User buys Punch Pass on hub</p>
+                      <p className="text-xs text-slate-500">Example: 20-pack for $20 (20 punches)</p>
                     </div>
                   </div>
-                  <div className="flex items-start gap-3">
-                    <div className="w-8 h-8 rounded-full bg-amber-500/10 flex items-center justify-center flex-shrink-0">
-                      <span className="text-amber-500 font-bold">2</span>
+                  <div className="flex items-start gap-2 sm:gap-3">
+                    <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-full bg-amber-500/10 flex items-center justify-center flex-shrink-0">
+                      <span className="text-amber-500 font-bold text-xs sm:text-sm">2</span>
                     </div>
                     <div>
-                      <p className="text-slate-300 font-medium">You set punch cost per event</p>
-                      <p className="text-xs">Standard events: 1 punch, Premium: 2-3 punches</p>
+                      <p className="text-slate-300 font-medium text-xs sm:text-sm">You set punch cost per event</p>
+                      <p className="text-xs text-slate-500">Standard events: 1 punch, Premium: 2-3 punches</p>
                     </div>
                   </div>
-                  <div className="flex items-start gap-3">
-                    <div className="w-8 h-8 rounded-full bg-amber-500/10 flex items-center justify-center flex-shrink-0">
-                      <span className="text-amber-500 font-bold">3</span>
+                  <div className="flex items-start gap-2 sm:gap-3">
+                    <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-full bg-amber-500/10 flex items-center justify-center flex-shrink-0">
+                      <span className="text-amber-500 font-bold text-xs sm:text-sm">3</span>
                     </div>
                     <div>
-                      <p className="text-slate-300 font-medium">User attends your event</p>
-                      <p className="text-xs">Punches deducted, you earn 85% payout</p>
+                      <p className="text-slate-300 font-medium text-xs sm:text-sm">User attends your event</p>
+                      <p className="text-xs text-slate-500">Punches deducted, you earn 85% payout</p>
                     </div>
                   </div>
-                  <div className="flex items-start gap-3">
-                    <div className="w-8 h-8 rounded-full bg-amber-500/10 flex items-center justify-center flex-shrink-0">
-                      <span className="text-amber-500 font-bold">4</span>
+                  <div className="flex items-start gap-2 sm:gap-3">
+                    <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-full bg-amber-500/10 flex items-center justify-center flex-shrink-0">
+                      <span className="text-amber-500 font-bold text-xs sm:text-sm">4</span>
                     </div>
                     <div>
-                      <p className="text-slate-300 font-medium">Receive weekly payouts</p>
-                      <p className="text-xs">Automatic transfers every Friday</p>
+                      <p className="text-slate-300 font-medium text-xs sm:text-sm">Receive weekly payouts</p>
+                      <p className="text-xs text-slate-500">Automatic transfers every Friday</p>
                     </div>
                   </div>
                 </CardContent>
@@ -241,14 +241,14 @@ export default function RevenueDashboard() {
 
               <Card className="bg-slate-900 border-slate-800">
                 <CardHeader>
-                  <CardTitle className="text-slate-100">Payout Information</CardTitle>
+                  <CardTitle className="text-sm sm:text-base text-slate-100">Payout Information</CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="p-3 bg-emerald-500/10 border border-emerald-500/30 rounded-lg">
-                    <p className="text-sm text-emerald-500 font-medium mb-1">Payment Schedule</p>
+                <CardContent className="space-y-3 sm:space-y-4">
+                  <div className="p-2 sm:p-3 bg-emerald-500/10 border border-emerald-500/30 rounded-lg">
+                    <p className="text-xs sm:text-sm text-emerald-500 font-medium mb-1">Payment Schedule</p>
                     <p className="text-xs text-slate-400">Payouts processed every Friday via Stripe</p>
                   </div>
-                  <div className="space-y-2 text-sm">
+                  <div className="space-y-2 text-xs sm:text-sm">
                     <div className="flex justify-between">
                       <span className="text-slate-400">Payout percentage:</span>
                       <span className="text-slate-300 font-medium">85%</span>
@@ -264,11 +264,11 @@ export default function RevenueDashboard() {
                   </div>
                   <Button
                     variant="outline"
-                    className="w-full border-slate-700 text-slate-300 hover:bg-slate-800"
+                    className="w-full border-slate-700 text-slate-300 hover:bg-slate-800 text-xs sm:text-sm"
                     onClick={() => window.open('https://hub.locallane.com/billing', '_blank')}
                   >
                     Manage Bank Account
-                    <ArrowUpRight className="h-4 w-4 ml-2" />
+                    <ArrowUpRight className="h-3 w-3 sm:h-4 sm:w-4 ml-2" />
                   </Button>
                 </CardContent>
               </Card>
