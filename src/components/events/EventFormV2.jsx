@@ -1065,9 +1065,8 @@ export default function EventFormV2({
                 ))}
                 <Button
                   type="button"
-                  variant="outline"
                   onClick={addTicketType}
-                  className="w-full border-slate-700 text-slate-300 hover:bg-slate-800 hover:border-amber-500/50"
+                  className="w-full bg-amber-500 hover:bg-amber-400 text-black font-bold"
                 >
                   + Add Ticket Type
                 </Button>
