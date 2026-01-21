@@ -657,6 +657,11 @@ export default function EventFormV2({
                 ))}
               </div>
 
+              {/* Optional end time note */}
+              {durationMode === "fixed" && (
+                <p className="text-xs text-slate-400 pt-1">Or click a duration again to set a custom end time</p>
+              )}
+
               {/* End Time & End Date - only show when not in fixed duration mode */}
               {durationMode === "end_time" && (
                 <div className="space-y-3">
