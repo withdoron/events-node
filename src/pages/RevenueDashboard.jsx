@@ -138,10 +138,10 @@ export default function RevenueDashboard() {
 
         {/* Tabs */}
         <Tabs defaultValue="overview" className="space-y-3 sm:space-y-4">
-          <TabsList className="bg-slate-900 border border-slate-800 grid w-full grid-cols-3">
-            <TabsTrigger value="overview" className="text-xs sm:text-sm">Overview</TabsTrigger>
-            <TabsTrigger value="transactions" className="text-xs sm:text-sm">Transactions</TabsTrigger>
-            <TabsTrigger value="payouts" className="text-xs sm:text-sm">Payouts</TabsTrigger>
+          <TabsList className="bg-transparent border-0 grid w-full grid-cols-3 gap-2">
+            <TabsTrigger value="overview" className="text-xs sm:text-sm bg-slate-800 hover:bg-slate-700 data-[state=active]:bg-amber-500 data-[state=active]:text-slate-900 data-[state=active]:hover:bg-amber-400 text-slate-300 rounded-lg">Overview</TabsTrigger>
+            <TabsTrigger value="transactions" className="text-xs sm:text-sm bg-slate-800 hover:bg-slate-700 data-[state=active]:bg-amber-500 data-[state=active]:text-slate-900 data-[state=active]:hover:bg-amber-400 text-slate-300 rounded-lg">Transactions</TabsTrigger>
+            <TabsTrigger value="payouts" className="text-xs sm:text-sm bg-slate-800 hover:bg-slate-700 data-[state=active]:bg-amber-500 data-[state=active]:text-slate-900 data-[state=active]:hover:bg-amber-400 text-slate-300 rounded-lg">Payouts</TabsTrigger>
           </TabsList>
 
           {/* Overview Tab */}
