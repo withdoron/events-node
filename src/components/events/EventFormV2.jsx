@@ -574,32 +574,22 @@ export default function EventFormV2({
 
               {/* Duration Tiles */}
               <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setFormData({ ...formData, is_all_day: true });
-                    setDurationMode("fixed");
-                  }}
-                  className={cn(
-                    "px-4 py-2 rounded-lg text-sm font-medium transition-all",
-                    formData.is_all_day
-                      ? "bg-amber-500 text-black"
-                      : "bg-slate-800 text-slate-300 border border-slate-700 hover:border-amber-500"
-                  )}
-                >
-                  All Day
-                </button>
                 {DURATION_PRESETS.map((preset) => (
                   <button
                     key={preset.label}
                     type="button"
                     onClick={() => {
-                      setFormData({ ...formData, duration_minutes: preset.minutes, is_all_day: false });
-                      setDurationMode("fixed");
+                      const isSelected = durationMode === "fixed" && formData.duration_minutes === preset.minutes;
+                      if (isSelected) {
+                        setDurationMode("end_time");
+                      } else {
+                        setFormData({ ...formData, duration_minutes: preset.minutes, is_all_day: false });
+                        setDurationMode("fixed");
+                      }
                     }}
                     className={cn(
                       "px-4 py-2 rounded-lg text-sm font-medium transition-all",
-                      !formData.is_all_day && durationMode === "fixed" && formData.duration_minutes === preset.minutes
+                      durationMode === "fixed" && formData.duration_minutes === preset.minutes
                         ? "bg-amber-500 text-black"
                         : "bg-slate-800 text-slate-300 border border-slate-700 hover:border-amber-500"
                     )}
