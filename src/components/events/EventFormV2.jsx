@@ -452,9 +452,9 @@ export default function EventFormV2({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="bg-slate-900 border-slate-800 max-w-4xl max-h-[90vh] overflow-y-auto [&>button]:text-slate-400 [&>button]:hover:text-amber-500 [&>button]:hover:border-amber-500 [&>button]:transition-colors">
+      <DialogContent className="bg-slate-900 border-slate-800 max-w-4xl max-h-[90vh] overflow-y-auto [&>button]:text-slate-400 [&>button]:hover:text-amber-500 [&>button]:hover:border-amber-500 [&>button]:transition-colors w-[95vw] sm:w-full">
         <DialogHeader className="border-b border-slate-800 pb-4">
-            <DialogTitle className="text-2xl font-bold text-slate-100 flex items-center justify-between">
+            <DialogTitle className="text-xl sm:text-2xl font-bold text-slate-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
               <span>{event ? "Edit Event" : "Create New Event"}</span>
               {lastSaved && (
                 <span className="text-xs text-slate-500 font-normal">
@@ -464,10 +464,10 @@ export default function EventFormV2({
             </DialogTitle>
           </DialogHeader>
 
-        <div className="space-y-8 py-4">
+        <div className="space-y-6 sm:space-y-8 py-3 sm:py-4">
           {/* Section 1: Basic Event Info */}
-          <div className="space-y-6 p-6 bg-slate-800/50 border border-slate-700 rounded-xl">
-              <h3 className="text-lg font-bold text-slate-100 flex items-center gap-2">
+          <div className="space-y-4 sm:space-y-6 p-4 sm:p-6 bg-slate-800/50 border border-slate-700 rounded-xl">
+              <h3 className="text-base sm:text-lg font-bold text-slate-100 flex items-center gap-2">
                 <Info className="h-5 w-5 text-amber-500" />
                 Basic Information
               </h3>
@@ -575,7 +575,7 @@ export default function EventFormV2({
               <Label className="text-slate-200">How long is the event?</Label>
 
               {/* Duration Tiles */}
-              <div className="flex flex-wrap gap-2">
+              <div className="grid grid-cols-3 sm:flex sm:flex-wrap gap-2">
                 {DURATION_PRESETS.map((preset) => (
                   <button
                     key={preset.label}
@@ -849,7 +849,7 @@ export default function EventFormV2({
               )}
 
               {formData.is_virtual ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 gap-4">
                   <div className="space-y-2">
                     <Label className="text-slate-200">
                       Virtual Meeting Link <span className="text-red-400">*</span>
@@ -899,8 +899,8 @@ export default function EventFormV2({
           </div>
 
           {/* Section 2: Event Details */}
-          <div className="space-y-6 p-6 bg-slate-800/20 border border-slate-700 rounded-xl">
-            <h3 className="text-lg font-bold text-slate-100">Event Details</h3>
+          <div className="space-y-4 sm:space-y-6 p-4 sm:p-6 bg-slate-800/20 border border-slate-700 rounded-xl">
+            <h3 className="text-base sm:text-lg font-bold text-slate-100">Event Details</h3>
 
             {/* Description */}
             <div className="space-y-2">
@@ -962,8 +962,8 @@ export default function EventFormV2({
           </div>
 
           {/* Section 3: Pricing */}
-          <div className="space-y-6 p-6 bg-slate-800/50 border border-slate-700 rounded-xl">
-            <h3 className="text-lg font-bold text-slate-100 flex items-center gap-2">
+          <div className="space-y-4 sm:space-y-6 p-4 sm:p-6 bg-slate-800/50 border border-slate-700 rounded-xl">
+            <h3 className="text-base sm:text-lg font-bold text-slate-100 flex items-center gap-2">
               <DollarSign className="h-5 w-5 text-amber-500" />
               Pricing & Tickets
             </h3>
@@ -971,7 +971,7 @@ export default function EventFormV2({
             {/* Pricing Type Selector */}
             <div className="space-y-3">
               <Label className="text-slate-200">Pricing Type</Label>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+              <div className="grid grid-cols-2 gap-2">
                 {["free", "single_price", "multiple_tickets", "pay_what_you_wish"].map((type) => {
                   const isLocked = type === "multiple_tickets" && !hasFeature('multiple_tickets');
                   const isDisabled = isLocked || (type === "free" && formData.punch_pass_eligible);
@@ -982,7 +982,7 @@ export default function EventFormV2({
                       onClick={() => !isDisabled && setFormData({ ...formData, pricing_type: type })}
                       disabled={isDisabled}
                       className={cn(
-                        "px-3 py-2 rounded-lg text-sm font-medium transition-all relative",
+                        "px-2 sm:px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all relative",
                         formData.pricing_type === type
                           ? "bg-amber-500 text-black"
                           : isDisabled
@@ -1147,16 +1147,16 @@ export default function EventFormV2({
                   />
                 </div>
                 {formData.punch_pass_eligible && (
-                  <div className="pl-4">
+                  <div className="pl-0 sm:pl-4">
                     <Label className="text-slate-200 mb-2 block">Punch Cost</Label>
-                    <div className="flex gap-2">
+                    <div className="grid grid-cols-5 sm:flex gap-2">
                       {[1, 2, 3, 4, 5].map((cost) => (
                         <button
                           key={cost}
                           type="button"
                           onClick={() => setFormData({ ...formData, punch_cost: cost })}
                           className={cn(
-                            "px-4 py-2 rounded-lg text-sm font-medium transition-all",
+                            "px-2 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all",
                             formData.punch_cost === cost
                               ? "bg-amber-500 text-black"
                               : "bg-slate-800 text-slate-300 border border-slate-700 hover:border-amber-500/50"
@@ -1201,8 +1201,8 @@ export default function EventFormV2({
           </div>
 
           {/* Section 4: Categorization */}
-          <div className="space-y-6 p-6 bg-slate-800/20 border border-slate-700 rounded-xl">
-            <h3 className="text-lg font-bold text-slate-100">Categorization</h3>
+          <div className="space-y-4 sm:space-y-6 p-4 sm:p-6 bg-slate-800/20 border border-slate-700 rounded-xl">
+            <h3 className="text-base sm:text-lg font-bold text-slate-100">Categorization</h3>
 
             {/* Event Types */}
             <div className="space-y-3">
@@ -1216,7 +1216,7 @@ export default function EventFormV2({
                     type="button"
                     onClick={() => toggleEventType(type.value)}
                     className={cn(
-                      "px-4 py-2 rounded-lg text-sm font-medium transition-all",
+                      "px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all",
                       formData.event_types.includes(type.value)
                         ? "bg-amber-500 text-black"
                         : "bg-slate-800 text-slate-300 border border-slate-700 hover:border-amber-500/50"
@@ -1239,7 +1239,7 @@ export default function EventFormV2({
                     type="button"
                     onClick={() => toggleNetwork(network)}
                     className={cn(
-                      "px-4 py-2 rounded-lg text-sm font-medium transition-all",
+                      "px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all",
                       formData.networks.includes(network)
                         ? "bg-amber-500 text-black"
                         : "bg-slate-800 text-slate-300 border border-slate-700 hover:border-amber-500/50"
@@ -1261,7 +1261,7 @@ export default function EventFormV2({
                     type="button"
                     onClick={() => setFormData({ ...formData, age_preset: preset })}
                     className={cn(
-                      "px-4 py-2 rounded-lg text-sm font-medium transition-all",
+                      "px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all",
                       formData.age_preset === preset
                         ? "bg-amber-500 text-black"
                         : "bg-slate-800 text-slate-300 border border-slate-700 hover:border-amber-500/50"
@@ -1300,8 +1300,8 @@ export default function EventFormV2({
 
           {/* Section 6: Accessibility */}
           {hasFeature('accessibility_features') ? (
-            <div className="space-y-6 p-6 bg-slate-800/20 border border-slate-700 rounded-xl">
-              <h3 className="text-lg font-bold text-slate-100 flex items-center gap-2">
+            <div className="space-y-4 sm:space-y-6 p-4 sm:p-6 bg-slate-800/20 border border-slate-700 rounded-xl">
+              <h3 className="text-base sm:text-lg font-bold text-slate-100 flex items-center gap-2">
                 <Users className="h-5 w-5 text-amber-500" />
                 Accessibility & Inclusion
               </h3>
@@ -1329,8 +1329,8 @@ export default function EventFormV2({
           ) : null}
 
           {/* Section 7: Additional Settings */}
-          <div className="space-y-6 p-6 bg-slate-800/50 border border-slate-700 rounded-xl">
-            <h3 className="text-lg font-bold text-slate-100">Additional Settings</h3>
+          <div className="space-y-4 sm:space-y-6 p-4 sm:p-6 bg-slate-800/50 border border-slate-700 rounded-xl">
+            <h3 className="text-base sm:text-lg font-bold text-slate-100">Additional Settings</h3>
 
             <div 
               onClick={() => setFormData({ ...formData, accepts_rsvps: !formData.accepts_rsvps })}
@@ -1362,11 +1362,11 @@ export default function EventFormV2({
           </div>
 
           {/* Submit Buttons */}
-          <div className="flex justify-end gap-3 pt-4 border-t border-slate-800">
+          <div className="flex flex-col sm:flex-row justify-end gap-2 sm:gap-3 pt-4 border-t border-slate-800">
             <Button
               type="button"
               onClick={() => onOpenChange(false)}
-              className="bg-transparent border-none text-slate-400 hover:text-slate-300 hover:underline hover:bg-transparent px-8 py-3 shadow-none"
+              className="bg-transparent border-none text-slate-400 hover:text-slate-300 hover:underline hover:bg-transparent w-full sm:w-auto px-6 sm:px-8 py-3 shadow-none order-3 sm:order-1"
             >
               Cancel
             </Button>
@@ -1374,14 +1374,14 @@ export default function EventFormV2({
               type="button"
               onClick={() => handleSubmit(true)}
               disabled={isSubmitting}
-              className="bg-transparent border border-slate-600 text-slate-200 hover:bg-slate-800 hover:border-slate-500 px-8 py-3"
+              className="bg-transparent border border-slate-600 text-slate-200 hover:bg-slate-800 hover:border-slate-500 w-full sm:w-auto px-6 sm:px-8 py-3 order-2 sm:order-2"
             >
               Save as Draft
             </Button>
             <Button
               onClick={() => handleSubmit(false)}
               disabled={isSubmitting}
-              className="bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold px-8 py-3"
+              className="bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold w-full sm:w-auto px-6 sm:px-8 py-3 order-1 sm:order-3"
             >
               {isSubmitting ? (
                 <>
