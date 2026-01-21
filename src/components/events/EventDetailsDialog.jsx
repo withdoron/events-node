@@ -48,7 +48,7 @@ export default function EventDetailsDialog({ open, onOpenChange, event }) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="bg-slate-900 border-slate-800 text-slate-100 max-w-3xl max-h-[90vh] flex flex-col overflow-hidden">
+      <DialogContent className="bg-slate-900 border-slate-800 text-slate-100 max-w-3xl max-h-[90vh] flex flex-col overflow-hidden [&>button]:text-slate-400 [&>button]:hover:text-amber-500 [&>button]:hover:border-amber-500 [&>button]:transition-colors">
         <DialogHeader className="flex-shrink-0">
           <DialogTitle className={cn(
             "text-2xl font-bold",
