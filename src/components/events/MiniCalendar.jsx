@@ -16,6 +16,7 @@ import { cn } from "@/lib/utils";
 
 export default function MiniCalendar({ events = [] }) {
   const [currentMonth, setCurrentMonth] = useState(new Date());
+  const [selectedDate, setSelectedDate] = useState(new Date());
 
   const monthStart = startOfMonth(currentMonth);
   const monthEnd = endOfMonth(currentMonth);
@@ -79,11 +80,12 @@ export default function MiniCalendar({ events = [] }) {
           const hasEvents = dayEvents.length > 0;
 
           return (
-            <div
+            <button
               key={day.toISOString()}
+              onClick={() => setSelectedDate(day)}
               className={cn(
-                "aspect-square flex flex-col items-center justify-center rounded-lg text-sm relative border transition-colors",
-                isToday(day) && "bg-amber-500/20 text-amber-500 font-bold border-transparent",
+                "aspect-square flex flex-col items-center justify-center rounded-lg text-sm relative border transition-colors cursor-pointer",
+                isToday(day) && "bg-amber-500/20 text-amber-500 font-bold border-transparent hover:border-amber-500",
                 !isToday(day) && isSameMonth(day, currentMonth) && "text-slate-300 border-transparent hover:border-amber-500",
                 !isSameMonth(day, currentMonth) && "text-slate-600 border-transparent"
               )}
@@ -99,40 +101,41 @@ export default function MiniCalendar({ events = [] }) {
                   ))}
                 </div>
               )}
-            </div>
+            </button>
           );
         })}
       </div>
 
-      {/* Upcoming Events Preview */}
-      {events.length > 0 && (
-        <div className="mt-4 pt-4 border-t border-slate-800">
-          <p className="text-slate-400 text-xs font-medium mb-3">
-            UPCOMING EVENTS
-          </p>
+      {/* Selected Date Events */}
+      <div className="mt-4 pt-4 border-t border-slate-800">
+        <p className="text-slate-400 text-xs font-medium mb-3">
+          {format(selectedDate, "MMMM d, yyyy").toUpperCase()}
+        </p>
+        {getEventsForDay(selectedDate).length > 0 ? (
           <div className="space-y-2">
-            {events
-              .filter((e) => new Date(e.start_date) >= new Date())
-              .slice(0, 3)
-              .map((event) => (
-                <div
-                  key={event.id}
-                  className="flex items-center gap-3 p-2 rounded-lg hover:bg-slate-800 transition-colors"
-                >
-                  <div className="h-2 w-2 rounded-full bg-amber-500 flex-shrink-0" />
-                  <div className="min-w-0 flex-1">
-                    <p className="text-slate-200 text-sm font-medium truncate">
-                      {event.title}
-                    </p>
-                    <p className="text-slate-500 text-xs">
-                      {format(new Date(event.start_date), "MMM d, h:mm a")}
-                    </p>
-                  </div>
+            {getEventsForDay(selectedDate).map((event) => (
+              <div
+                key={event.id}
+                className="flex items-center gap-3 p-2 rounded-lg hover:bg-slate-800 transition-colors"
+              >
+                <div className="h-2 w-2 rounded-full bg-amber-500 flex-shrink-0" />
+                <div className="min-w-0 flex-1">
+                  <p className="text-slate-200 text-sm font-medium truncate">
+                    {event.title}
+                  </p>
+                  <p className="text-slate-500 text-xs">
+                    {format(new Date(event.start_date), "h:mm a")}
+                  </p>
                 </div>
-              ))}
+              </div>
+            ))}
           </div>
-        </div>
-      )}
+        ) : (
+          <p className="text-slate-500 text-sm text-center py-4">
+            No events scheduled
+          </p>
+        )}
+      </div>
     </div>
   );
 }
