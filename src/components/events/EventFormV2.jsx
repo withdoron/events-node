@@ -132,7 +132,9 @@ export default function EventFormV2({
   const [durationMode, setDurationMode] = useState("fixed"); // "fixed" or "end_time"
   const [endTime, setEndTime] = useState("");
   const [endDate, setEndDate] = useState(null);
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   const autoSaveTimer = useRef(null);
+  const formRef = useRef(null);
 
   // Initialize custom states when loading an event
   useEffect(() => {
@@ -225,7 +227,27 @@ export default function EventFormV2({
       }
     }
     setErrors({});
-  }, [event, open]);
+    setHasUnsavedChanges(false);
+    }, [event, open]);
+
+    // Track unsaved changes
+    useEffect(() => {
+    if (formData.title || formData.description) {
+    setHasUnsavedChanges(true);
+    }
+    }, [formData]);
+
+    // Prevent navigation with unsaved changes
+    useEffect(() => {
+    const handleBeforeUnload = (e) => {
+    if (hasUnsavedChanges && open) {
+      e.preventDefault();
+      e.returnValue = '';
+    }
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+    }, [hasUnsavedChanges, open]);
 
   const validate = (forPublish = false) => {
     const newErrors = {};
@@ -255,6 +277,18 @@ export default function EventFormV2({
     }
 
     setErrors(newErrors);
+    
+    // Scroll to first error
+    if (Object.keys(newErrors).length > 0) {
+      setTimeout(() => {
+        const firstErrorKey = Object.keys(newErrors)[0];
+        const errorElement = document.querySelector(`[data-error="${firstErrorKey}"]`);
+        if (errorElement) {
+          errorElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }, 100);
+    }
+    
     return Object.keys(newErrors).length === 0;
   };
 
@@ -309,7 +343,10 @@ export default function EventFormV2({
   };
 
   const handleSubmit = (asDraft = false) => {
-    if (!validate(!asDraft)) return;
+    if (!validate(!asDraft)) {
+      toast.error("Please fix the errors before submitting");
+      return;
+    }
 
     let startDateTime = formData.start_date;
     if (formData.start_date && formData.start_time && !formData.is_all_day) {
@@ -360,7 +397,10 @@ export default function EventFormV2({
     onSubmit(submitData, asDraft);
     if (!asDraft) {
       localStorage.removeItem("event_draft");
+    } else {
+      toast.success("Event saved as draft. You can edit it later from your dashboard.");
     }
+    setHasUnsavedChanges(false);
   };
 
   const toggleEventType = (type) => {
@@ -450,8 +490,19 @@ export default function EventFormV2({
     return `Event runs ${startFormatted} – ${endFormatted} (${durationText})`;
   };
 
+  const handleClose = () => {
+    if (hasUnsavedChanges) {
+      if (confirm("You have unsaved changes. Are you sure you want to leave?")) {
+        setHasUnsavedChanges(false);
+        onOpenChange(false);
+      }
+    } else {
+      onOpenChange(false);
+    }
+  };
+
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={handleClose}>
       <DialogContent className="bg-slate-900 border-slate-800 max-w-4xl max-h-[90vh] overflow-y-auto [&>button]:text-slate-400 [&>button]:hover:text-amber-500 [&>button]:hover:border-amber-500 [&>button]:transition-colors w-[95vw] sm:w-full">
         <DialogHeader className="border-b border-slate-800 pb-4">
             <DialogTitle className="text-xl sm:text-2xl font-bold text-slate-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
@@ -464,7 +515,7 @@ export default function EventFormV2({
             </DialogTitle>
           </DialogHeader>
 
-        <div className="space-y-6 sm:space-y-8 py-3 sm:py-4">
+        <div className="space-y-6 sm:space-y-8 py-3 sm:py-4" ref={formRef}>
           {/* Section 1: Basic Event Info */}
           <div className="space-y-4 sm:space-y-6 p-4 sm:p-6 bg-slate-800/50 border border-slate-700 rounded-xl">
               <h3 className="text-base sm:text-lg font-bold text-slate-100 flex items-center gap-2">
@@ -473,7 +524,7 @@ export default function EventFormV2({
               </h3>
 
             {/* Title */}
-            <div className="space-y-2">
+            <div className="space-y-2" data-error="title">
               <Label className="text-slate-200">
                 Event Title <span className="text-red-400">*</span>
               </Label>
@@ -482,15 +533,18 @@ export default function EventFormV2({
                 onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                 placeholder="e.g., Summer Art Workshop"
                 maxLength={100}
-                className="bg-slate-800 border-slate-700 text-slate-100 placeholder:text-slate-400 focus:border-amber-500 hover:border-amber-500/50 transition-colors"
+                className={cn(
+                  "bg-slate-800 border-slate-700 text-slate-100 placeholder:text-slate-400 focus:border-amber-500 hover:border-amber-500/50 transition-colors",
+                  errors.title && "border-red-500 focus:border-red-500"
+                )}
               />
               <p className="text-xs text-slate-400">{formData.title.length} / 100 characters</p>
-              {errors.title && <p className="text-red-400 text-sm">{errors.title}</p>}
+              {errors.title && <p className="text-red-400 text-sm flex items-center gap-1"><AlertCircle className="h-3 w-3" />{errors.title}</p>}
             </div>
 
             {/* Date & Time */}
             <div className="space-y-4">
-              <div className="space-y-2">
+              <div className="space-y-2" data-error="start_date">
                 <Label className="text-slate-200">
                   Start Date <span className="text-red-400">*</span>
                 </Label>
@@ -499,7 +553,8 @@ export default function EventFormV2({
                     <Button
                       variant="outline"
                       className={cn(
-                        "w-full justify-start text-left bg-slate-800 border-slate-700 hover:bg-slate-700 hover:border-amber-500/50 transition-colors text-slate-200"
+                        "w-full justify-start text-left bg-slate-800 border-slate-700 hover:bg-slate-700 hover:border-amber-500/50 transition-colors text-slate-200",
+                        errors.start_date && "border-red-500"
                       )}
                     >
                       <CalendarIcon className="mr-2 h-4 w-4 text-slate-100" />
@@ -516,7 +571,7 @@ export default function EventFormV2({
                     />
                   </PopoverContent>
                 </Popover>
-                {errors.start_date && <p className="text-red-400 text-sm">{errors.start_date}</p>}
+                {errors.start_date && <p className="text-red-400 text-sm flex items-center gap-1"><AlertCircle className="h-3 w-3" />{errors.start_date}</p>}
               </div>
 
               {/* Virtual Event Toggle */}
@@ -850,7 +905,7 @@ export default function EventFormV2({
 
               {formData.is_virtual ? (
                 <div className="grid grid-cols-1 gap-4">
-                  <div className="space-y-2">
+                  <div className="space-y-2" data-error="virtual_url">
                     <Label className="text-slate-200">
                       Virtual Meeting Link <span className="text-red-400">*</span>
                     </Label>
@@ -858,9 +913,12 @@ export default function EventFormV2({
                       value={formData.virtual_url}
                       onChange={(e) => setFormData({ ...formData, virtual_url: e.target.value })}
                       placeholder="https://zoom.us/j/..."
-                      className="bg-slate-800 border-slate-700 text-slate-100 focus:border-amber-500 hover:border-amber-500/50 transition-colors"
+                      className={cn(
+                        "bg-slate-800 border-slate-700 text-slate-100 focus:border-amber-500 hover:border-amber-500/50 transition-colors",
+                        errors.virtual_url && "border-red-500 focus:border-red-500"
+                      )}
                     />
-                    {errors.virtual_url && <p className="text-red-400 text-sm">{errors.virtual_url}</p>}
+                    {errors.virtual_url && <p className="text-red-400 text-sm flex items-center gap-1"><AlertCircle className="h-3 w-3" />{errors.virtual_url}</p>}
                   </div>
                   <div className="space-y-2">
                     <Label className="text-slate-200">Platform</Label>
@@ -881,7 +939,7 @@ export default function EventFormV2({
                   </div>
                 </div>
               ) : (
-                <div className="space-y-2">
+                <div className="space-y-2" data-error="location">
                   <Label className="text-slate-200">
                     Location {!formData.is_location_tbd && <span className="text-red-400">*</span>}
                   </Label>
@@ -890,9 +948,12 @@ export default function EventFormV2({
                     onChange={(e) => setFormData({ ...formData, location: e.target.value })}
                     placeholder={formData.is_location_tbd ? "Location to be announced" : "e.g., 123 Main St, Austin, TX"}
                     disabled={formData.is_location_tbd}
-                    className="bg-slate-800 border-slate-700 text-slate-100 placeholder:text-slate-400 focus:border-amber-500 hover:border-amber-500/50 transition-colors"
+                    className={cn(
+                      "bg-slate-800 border-slate-700 text-slate-100 placeholder:text-slate-400 focus:border-amber-500 hover:border-amber-500/50 transition-colors",
+                      errors.location && "border-red-500 focus:border-red-500"
+                    )}
                   />
-                  {errors.location && <p className="text-red-400 text-sm">{errors.location}</p>}
+                  {errors.location && <p className="text-red-400 text-sm flex items-center gap-1"><AlertCircle className="h-3 w-3" />{errors.location}</p>}
                 </div>
               )}
             </div>
@@ -903,7 +964,7 @@ export default function EventFormV2({
             <h3 className="text-base sm:text-lg font-bold text-slate-100">Event Details</h3>
 
             {/* Description */}
-            <div className="space-y-2">
+            <div className="space-y-2" data-error="description">
               <Label className="text-slate-200">
                 Description <span className="text-red-400">*</span>
               </Label>
@@ -913,13 +974,16 @@ export default function EventFormV2({
                 placeholder="Describe your event... Include what's happening, who should attend, what to bring, etc."
                 rows={6}
                 maxLength={2000}
-                className="bg-slate-800 border-slate-700 text-slate-100 placeholder:text-slate-400 focus:border-amber-500 hover:border-amber-500/50 transition-colors resize-none"
+                className={cn(
+                  "bg-slate-800 border-slate-700 text-slate-100 placeholder:text-slate-400 focus:border-amber-500 hover:border-amber-500/50 transition-colors resize-none",
+                  errors.description && "border-red-500 focus:border-red-500"
+                )}
               />
               <p className="text-xs text-slate-400">
                 {formData.description.length} / 2000 characters
                 {formData.description.length < 100 && " • 100+ characters recommended"}
               </p>
-              {errors.description && <p className="text-red-400 text-sm">{errors.description}</p>}
+              {errors.description && <p className="text-red-400 text-sm flex items-center gap-1"><AlertCircle className="h-3 w-3" />{errors.description}</p>}
             </div>
 
             {/* Images */}
@@ -969,7 +1033,7 @@ export default function EventFormV2({
             </h3>
 
             {/* Pricing Type Selector */}
-            <div className="space-y-3">
+            <div className="space-y-3" data-error="pricing_type">
               <Label className="text-slate-200">Pricing Type</Label>
               <div className="grid grid-cols-2 gap-2">
                 {["free", "single_price", "multiple_tickets", "pay_what_you_wish"].map((type) => {
@@ -1021,12 +1085,12 @@ export default function EventFormV2({
                   Punch Pass events cannot be free
                 </p>
               )}
-              {errors.pricing_type && <p className="text-red-400 text-sm">{errors.pricing_type}</p>}
+              {errors.pricing_type && <p className="text-red-400 text-sm flex items-center gap-1"><AlertCircle className="h-3 w-3" />{errors.pricing_type}</p>}
             </div>
 
             {/* Single Price */}
             {formData.pricing_type === "single_price" && (
-              <div className="space-y-2">
+              <div className="space-y-2" data-error="price">
                 <Label className="text-slate-200">
                   Price <span className="text-red-400">*</span>
                 </Label>
@@ -1039,16 +1103,19 @@ export default function EventFormV2({
                     value={formData.price}
                     onChange={(e) => setFormData({ ...formData, price: e.target.value })}
                     placeholder="0.00"
-                    className="bg-slate-800 border-slate-700 text-slate-100 pl-8 focus:border-amber-500 hover:border-amber-500/50 transition-colors"
+                    className={cn(
+                      "bg-slate-800 border-slate-700 text-slate-100 pl-8 focus:border-amber-500 hover:border-amber-500/50 transition-colors",
+                      errors.price && "border-red-500 focus:border-red-500"
+                    )}
                   />
                 </div>
-                {errors.price && <p className="text-red-400 text-sm">{errors.price}</p>}
+                {errors.price && <p className="text-red-400 text-sm flex items-center gap-1"><AlertCircle className="h-3 w-3" />{errors.price}</p>}
               </div>
             )}
 
             {/* Multiple Tickets */}
             {formData.pricing_type === "multiple_tickets" && (
-              <div className="space-y-3">
+              <div className="space-y-3" data-error="ticket_types">
                 {formData.ticket_types.map((ticket, index) => (
                   <div key={index} className="flex gap-2 items-start p-3 bg-slate-800 rounded-lg">
                     <div className="flex-1 grid grid-cols-3 gap-2">
@@ -1091,7 +1158,7 @@ export default function EventFormV2({
                 >
                   + Add Ticket Type
                 </Button>
-                {errors.ticket_types && <p className="text-red-400 text-sm">{errors.ticket_types}</p>}
+                {errors.ticket_types && <p className="text-red-400 text-sm flex items-center gap-1"><AlertCircle className="h-3 w-3" />{errors.ticket_types}</p>}
               </div>
             )}
 
@@ -1205,7 +1272,7 @@ export default function EventFormV2({
             <h3 className="text-base sm:text-lg font-bold text-slate-100">Categorization</h3>
 
             {/* Event Types */}
-            <div className="space-y-3">
+            <div className="space-y-3" data-error="event_types">
               <Label className="text-slate-200">
                 Event Type <span className="text-red-400">*</span>
               </Label>
@@ -1226,7 +1293,7 @@ export default function EventFormV2({
                   </button>
                 ))}
               </div>
-              {errors.event_types && <p className="text-red-400 text-sm">{errors.event_types}</p>}
+              {errors.event_types && <p className="text-red-400 text-sm flex items-center gap-1"><AlertCircle className="h-3 w-3" />{errors.event_types}</p>}
             </div>
 
             {/* Networks */}
