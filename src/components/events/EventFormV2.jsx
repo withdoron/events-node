@@ -1329,9 +1329,8 @@ export default function EventFormV2({
           <div className="flex justify-end gap-3 pt-4 border-t border-slate-800">
             <Button
               type="button"
-              variant="ghost"
               onClick={() => onOpenChange(false)}
-              className="bg-transparent border-none text-slate-400 hover:text-slate-300 hover:underline px-8 py-3"
+              className="bg-transparent border-none text-slate-400 hover:text-slate-300 hover:underline hover:bg-transparent px-8 py-3 shadow-none"
             >
               Cancel
             </Button>
