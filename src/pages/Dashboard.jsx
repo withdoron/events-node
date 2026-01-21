@@ -354,15 +354,15 @@ export default function Dashboard() {
   });
 
   return (
-    <div className="min-h-screen bg-slate-950 p-4 md:p-8">
-      <div className="max-w-7xl mx-auto space-y-8">
+    <div className="min-h-screen bg-slate-950 p-3 sm:p-4 md:p-8">
+      <div className="max-w-7xl mx-auto space-y-4 sm:space-y-6 md:space-y-8">
         {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div className="flex flex-col gap-3 sm:gap-4">
           <div>
-            <h1 className="text-3xl font-bold text-slate-100">
+            <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-slate-100">
               Welcome back{organization?.name ? `, ${organization.name}` : ""}
             </h1>
-            <p className="text-slate-400 mt-1 capitalize">
+            <p className="text-xs sm:text-sm text-slate-400 mt-1 capitalize">
               {tier === 'basic' && 'Basic Plan'}
               {tier === 'community' && '⭐ Community · Punch Pass Enabled'}
               {tier === 'plus' && '✨ Plus · All Features Unlocked'}
@@ -374,22 +374,22 @@ export default function Dashboard() {
               setEditingEvent(null);
               setFormOpen(true);
             }}
-            className="bg-amber-500 hover:bg-amber-400 text-black font-bold py-3 px-6"
+            className="bg-amber-500 hover:bg-amber-400 text-black font-bold py-2.5 sm:py-3 px-4 sm:px-6 w-full sm:w-auto text-sm sm:text-base"
           >
-            <Plus className="h-5 w-5 mr-2" />
+            <Plus className="h-4 w-4 sm:h-5 sm:w-5 mr-2" />
             Create New Event
           </Button>
         </div>
 
         {/* Failed Sync Alert */}
         {failedSyncs > 0 && (
-          <div className="flex items-center gap-3 p-4 bg-red-500/10 border border-red-500/30 rounded-xl">
-            <AlertCircle className="h-5 w-5 text-red-400 flex-shrink-0" />
-            <div className="flex-1">
-              <p className="text-red-400 font-medium">
+          <div className="flex items-start gap-2 sm:gap-3 p-3 sm:p-4 bg-red-500/10 border border-red-500/30 rounded-xl">
+            <AlertCircle className="h-4 w-4 sm:h-5 sm:w-5 text-red-400 flex-shrink-0 mt-0.5" />
+            <div className="flex-1 min-w-0">
+              <p className="text-sm sm:text-base text-red-400 font-medium">
                 {failedSyncs} event{failedSyncs > 1 ? "s" : ""} failed to sync
               </p>
-              <p className="text-slate-400 text-sm">
+              <p className="text-xs sm:text-sm text-slate-400 mt-0.5">
                 Check the sync status below and retry failed syncs
               </p>
             </div>
@@ -397,7 +397,7 @@ export default function Dashboard() {
         )}
 
         {/* Stats Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-3 md:gap-4">
           <StatsCard
             title="Total Events"
             value={events.length}
@@ -423,30 +423,28 @@ export default function Dashboard() {
 
         {/* Tier-Specific Widgets */}
         {hasFeature('revenue_dashboard') && (
-          <div className="bg-gradient-to-br from-amber-500/10 to-amber-500/5 border border-amber-500/30 rounded-xl p-6">
-            <div className="flex items-start justify-between gap-4">
-              <div className="flex-1">
-                <div className="flex items-center gap-2 mb-2">
-                  <DollarSign className="h-5 w-5 text-amber-500" />
-                  <h3 className="text-lg font-bold text-slate-100">Punch Pass Earnings</h3>
+          <div className="bg-gradient-to-br from-amber-500/10 to-amber-500/5 border border-amber-500/30 rounded-xl p-4 sm:p-6">
+            <div className="flex flex-col gap-4">
+              <div className="flex items-center gap-2">
+                <DollarSign className="h-4 w-4 sm:h-5 sm:w-5 text-amber-500" />
+                <h3 className="text-base sm:text-lg font-bold text-slate-100">Punch Pass Earnings</h3>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
+                <div>
+                  <p className="text-xs sm:text-sm text-slate-400">This Month</p>
+                  <p className="text-xl sm:text-2xl font-bold text-amber-500">$1,240</p>
                 </div>
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mt-4">
-                  <div>
-                    <p className="text-sm text-slate-400">This Month</p>
-                    <p className="text-2xl font-bold text-amber-500">$1,240</p>
-                  </div>
-                  <div>
-                    <p className="text-sm text-slate-400">Your Share (85%)</p>
-                    <p className="text-2xl font-bold text-slate-100">$1,054</p>
-                  </div>
-                  <div>
-                    <p className="text-sm text-slate-400">Next Payout</p>
-                    <p className="text-sm font-medium text-emerald-500">Jan 24, 2026</p>
-                  </div>
+                <div>
+                  <p className="text-xs sm:text-sm text-slate-400">Your Share (85%)</p>
+                  <p className="text-xl sm:text-2xl font-bold text-slate-100">$1,054</p>
+                </div>
+                <div className="col-span-2 sm:col-span-1">
+                  <p className="text-xs sm:text-sm text-slate-400">Next Payout</p>
+                  <p className="text-xs sm:text-sm font-medium text-emerald-500">Jan 24, 2026</p>
                 </div>
               </div>
-              <Link to={createPageUrl('RevenueDashboard')}>
-                <Button className="bg-amber-500 hover:bg-amber-400 text-black">
+              <Link to={createPageUrl('RevenueDashboard')} className="w-full sm:w-auto">
+                <Button className="bg-amber-500 hover:bg-amber-400 text-black w-full sm:w-auto text-sm">
                   View Revenue
                   <ArrowUpRight className="h-4 w-4 ml-2" />
                 </Button>
@@ -456,19 +454,19 @@ export default function Dashboard() {
         )}
 
         {/* Settings Tile */}
-        <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 hover:border-slate-700 transition-colors">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-slate-800 rounded-lg">
-                <Settings className="h-5 w-5 text-slate-300" />
+        <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 sm:p-6 hover:border-slate-700 transition-colors">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2 sm:gap-3 flex-1 min-w-0">
+              <div className="p-2 bg-slate-800 rounded-lg flex-shrink-0">
+                <Settings className="h-4 w-4 sm:h-5 sm:w-5 text-slate-300" />
               </div>
-              <div>
-                <h3 className="text-lg font-bold text-slate-100">Organization Settings</h3>
-                <p className="text-sm text-slate-400">Manage your profile and preferences</p>
+              <div className="min-w-0">
+                <h3 className="text-sm sm:text-base md:text-lg font-bold text-slate-100 truncate">Organization Settings</h3>
+                <p className="text-xs sm:text-sm text-slate-400 hidden sm:block">Manage your profile and preferences</p>
               </div>
             </div>
             <Link to={createPageUrl('Settings')}>
-              <Button variant="outline" className="border-slate-700 text-slate-300 hover:bg-slate-800">
+              <Button variant="outline" className="border-slate-700 text-slate-300 hover:bg-slate-800 text-xs sm:text-sm px-3 sm:px-4">
                 Open
               </Button>
             </Link>
@@ -476,45 +474,45 @@ export default function Dashboard() {
         </div>
 
         {hasFeature('analytics') && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="bg-slate-900 border border-slate-800 rounded-xl p-6">
-              <div className="flex items-center gap-2 mb-4">
-                <Eye className="h-5 w-5 text-purple-500" />
-                <h3 className="text-lg font-bold text-slate-100">Event Analytics</h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
+            <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 sm:p-6">
+              <div className="flex items-center gap-2 mb-3 sm:mb-4">
+                <Eye className="h-4 w-4 sm:h-5 sm:w-5 text-purple-500" />
+                <h3 className="text-base sm:text-lg font-bold text-slate-100">Event Analytics</h3>
               </div>
-              <div className="space-y-3">
+              <div className="space-y-2 sm:space-y-3">
                 <div className="flex justify-between items-center">
-                  <span className="text-slate-400">Total Views</span>
-                  <span className="text-2xl font-bold text-slate-100">1,247</span>
+                  <span className="text-sm sm:text-base text-slate-400">Total Views</span>
+                  <span className="text-xl sm:text-2xl font-bold text-slate-100">1,247</span>
                 </div>
                 <div className="flex justify-between items-center">
-                  <span className="text-slate-400">RSVP Rate</span>
-                  <span className="text-lg font-medium text-emerald-500">34.2%</span>
+                  <span className="text-sm sm:text-base text-slate-400">RSVP Rate</span>
+                  <span className="text-base sm:text-lg font-medium text-emerald-500">34.2%</span>
                 </div>
               </div>
-              <Link to={createPageUrl('Analytics')} className="mt-4 block">
-                <Button variant="outline" className="w-full border-slate-700 text-slate-300 hover:bg-slate-800">
+              <Link to={createPageUrl('Analytics')} className="mt-3 sm:mt-4 block">
+                <Button variant="outline" className="w-full border-slate-700 text-slate-300 hover:bg-slate-800 text-sm">
                   View Full Analytics
                 </Button>
               </Link>
             </div>
 
-            <div className="bg-slate-900 border border-slate-800 rounded-xl p-6">
-              <div className="flex items-center gap-2 mb-4">
-                <TrendingUp className="h-5 w-5 text-blue-500" />
-                <h3 className="text-lg font-bold text-slate-100">Trending Events</h3>
+            <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 sm:p-6">
+              <div className="flex items-center gap-2 mb-3 sm:mb-4">
+                <TrendingUp className="h-4 w-4 sm:h-5 sm:w-5 text-blue-500" />
+                <h3 className="text-base sm:text-lg font-bold text-slate-100">Trending Events</h3>
               </div>
-              <div className="space-y-2">
-                <div className="p-2 bg-slate-800/50 rounded-lg">
-                  <p className="text-sm font-medium text-slate-200">Sunday Market</p>
+              <div className="space-y-1.5 sm:space-y-2">
+                <div className="p-2 sm:p-2.5 bg-slate-800/50 rounded-lg">
+                  <p className="text-xs sm:text-sm font-medium text-slate-200 truncate">Sunday Market</p>
                   <p className="text-xs text-slate-500">245 views • 42 RSVPs</p>
                 </div>
-                <div className="p-2 bg-slate-800/50 rounded-lg">
-                  <p className="text-sm font-medium text-slate-200">Art Workshop</p>
+                <div className="p-2 sm:p-2.5 bg-slate-800/50 rounded-lg">
+                  <p className="text-xs sm:text-sm font-medium text-slate-200 truncate">Art Workshop</p>
                   <p className="text-xs text-slate-500">189 views • 28 RSVPs</p>
                 </div>
-                <div className="p-2 bg-slate-800/50 rounded-lg">
-                  <p className="text-sm font-medium text-slate-200">Yoga in Park</p>
+                <div className="p-2 sm:p-2.5 bg-slate-800/50 rounded-lg">
+                  <p className="text-xs sm:text-sm font-medium text-slate-200 truncate">Yoga in Park</p>
                   <p className="text-xs text-slate-500">156 views • 31 RSVPs</p>
                 </div>
               </div>
@@ -523,9 +521,9 @@ export default function Dashboard() {
         )}
 
         {/* Main Content Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
           {/* Events Table */}
-          <div className="lg:col-span-2 space-y-4">
+          <div className="lg:col-span-2 space-y-3 sm:space-y-4">
             {/* Filters */}
             <div className="flex flex-col sm:flex-row gap-3">
               <div className="relative flex-1">
@@ -563,30 +561,30 @@ export default function Dashboard() {
           </div>
 
           {/* Calendar Sidebar */}
-          <div className="space-y-4">
+          <div className="space-y-3 sm:space-y-4">
             <MiniCalendar events={events} />
 
             {/* Sync Status Summary */}
-            <div className="bg-slate-900 border border-slate-800 rounded-xl p-5">
-              <h3 className="text-lg font-bold text-slate-100 mb-4">
+            <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 sm:p-5">
+              <h3 className="text-base sm:text-lg font-bold text-slate-100 mb-3 sm:mb-4">
                 Sync Status
               </h3>
-              <div className="space-y-3">
+              <div className="space-y-2 sm:space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-slate-400">Synced</span>
-                  <span className="text-green-400 font-medium">
+                  <span className="text-sm sm:text-base text-slate-400">Synced</span>
+                  <span className="text-sm sm:text-base text-green-400 font-medium">
                     {events.filter((e) => e.sync_status === "synced").length}
                   </span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-slate-400">Pending</span>
-                  <span className="text-amber-400 font-medium">
+                  <span className="text-sm sm:text-base text-slate-400">Pending</span>
+                  <span className="text-sm sm:text-base text-amber-400 font-medium">
                     {events.filter((e) => e.sync_status === "pending").length}
                   </span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-slate-400">Failed</span>
-                  <span className="text-red-400 font-medium">
+                  <span className="text-sm sm:text-base text-slate-400">Failed</span>
+                  <span className="text-sm sm:text-base text-red-400 font-medium">
                     {events.filter((e) => e.sync_status === "failed").length}
                   </span>
                 </div>
