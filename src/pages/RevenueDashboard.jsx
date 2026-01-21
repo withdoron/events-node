@@ -78,26 +78,26 @@ export default function RevenueDashboard() {
         </div>
 
         {/* Summary Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           <Card className="bg-slate-900 border-slate-800">
-            <CardHeader className="pb-3">
-              <CardDescription className="text-slate-400">This Month's Revenue</CardDescription>
-              <CardTitle className="text-3xl text-slate-100">
+            <CardHeader className="pb-2 sm:pb-3">
+              <CardDescription className="text-xs sm:text-sm text-slate-400">This Month's Revenue</CardDescription>
+              <CardTitle className="text-2xl sm:text-3xl text-slate-100">
                 ${thisMonth.total.toFixed(2)}
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="flex items-center text-emerald-500 text-sm">
-                <ArrowUpRight className="h-4 w-4 mr-1" />
+              <div className="flex items-center text-emerald-500 text-xs sm:text-sm">
+                <ArrowUpRight className="h-3 w-3 sm:h-4 sm:w-4 mr-1" />
                 <span>+12% from last month</span>
               </div>
             </CardContent>
           </Card>
 
           <Card className="bg-slate-900 border-slate-800">
-            <CardHeader className="pb-3">
-              <CardDescription className="text-slate-400">Your Earnings (85%)</CardDescription>
-              <CardTitle className="text-3xl text-amber-500">
+            <CardHeader className="pb-2 sm:pb-3">
+              <CardDescription className="text-xs sm:text-sm text-slate-400">Your Earnings (85%)</CardDescription>
+              <CardTitle className="text-2xl sm:text-3xl text-amber-500">
                 ${thisMonth.yourEarnings.toFixed(2)}
               </CardTitle>
             </CardHeader>
@@ -109,9 +109,9 @@ export default function RevenueDashboard() {
           </Card>
 
           <Card className="bg-slate-900 border-slate-800">
-            <CardHeader className="pb-3">
-              <CardDescription className="text-slate-400">Transactions</CardDescription>
-              <CardTitle className="text-3xl text-slate-100">
+            <CardHeader className="pb-2 sm:pb-3">
+              <CardDescription className="text-xs sm:text-sm text-slate-400">Transactions</CardDescription>
+              <CardTitle className="text-2xl sm:text-3xl text-slate-100">
                 {thisMonth.transactions}
               </CardTitle>
             </CardHeader>
@@ -123,14 +123,14 @@ export default function RevenueDashboard() {
           </Card>
 
           <Card className="bg-slate-900 border-slate-800">
-            <CardHeader className="pb-3">
-              <CardDescription className="text-slate-400">Next Payout</CardDescription>
-              <CardTitle className="text-lg text-slate-100">
-                {thisMonth.nextPayout}
+            <CardHeader className="pb-2 sm:pb-3">
+              <CardDescription className="text-xs sm:text-sm text-slate-400">Next Payout</CardDescription>
+              <CardTitle className="text-base sm:text-lg text-slate-100">
+                <span className="text-xs sm:text-sm block">{thisMonth.nextPayout}</span>
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="text-sm font-medium text-emerald-500">
+              <div className="text-xs sm:text-sm font-medium text-emerald-500">
                 ${thisMonth.payoutAmount.toFixed(2)}
               </div>
             </CardContent>
