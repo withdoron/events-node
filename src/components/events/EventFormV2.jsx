@@ -117,7 +117,7 @@ export default function EventFormV2({
     recurring_days: [],
     recurring_end_date: null,
     accessibility_features: [],
-    accepts_rsvps: true,
+    accepts_rsvps: false,
     additional_notes: "",
     punch_pass_eligible: false,
     punch_cost: 1,
@@ -1091,7 +1091,8 @@ export default function EventFormV2({
             {hasFeature('punch_pass') ? (
               <div className="space-y-3">
                 <div 
-                  onClick={() => {
+                  onClick={(e) => {
+                    e.stopPropagation();
                     const checked = !formData.punch_pass_eligible;
                     const updates = { punch_pass_eligible: checked };
                     // If enabling punch pass and pricing is free, change to single_price
@@ -1115,8 +1116,8 @@ export default function EventFormV2({
                     }}
                     className={formData.punch_pass_eligible ? "[&>span]:bg-green-500 [&>span]:border-green-500" : ""}
                   />
-                  <div className="flex-1">
-                    <Label htmlFor="punch_pass" className="text-slate-200 font-medium cursor-pointer">
+                  <div className="flex-1 pointer-events-none">
+                    <Label htmlFor="punch_pass" className="text-slate-200 font-medium">
                       Punch Pass Eligible
                     </Label>
                     <p className="text-slate-400 text-sm">This event accepts Punch Pass payments</p>
@@ -1284,7 +1285,11 @@ export default function EventFormV2({
 
               <div className="space-y-3">
                 {ACCESSIBILITY_OPTIONS.map((option) => (
-                  <div key={option.value} className="flex items-center gap-3 p-4 rounded-lg border border-slate-700 hover:border-amber-500/50 transition-colors cursor-pointer bg-slate-800/50">
+                  <div 
+                    key={option.value} 
+                    onClick={() => toggleAccessibility(option.value)}
+                    className="flex items-center gap-3 p-4 rounded-lg border border-slate-700 hover:border-amber-500/50 transition-colors cursor-pointer bg-slate-800/50"
+                  >
                     <Checkbox
                       id={option.value}
                       checked={formData.accessibility_features.includes(option.value)}
@@ -1304,7 +1309,10 @@ export default function EventFormV2({
           <div className="space-y-6 p-6 bg-slate-800/50 border border-slate-700 rounded-xl">
             <h3 className="text-lg font-bold text-slate-100">Additional Settings</h3>
 
-            <div className="flex items-center gap-3 p-4 rounded-lg border border-slate-700 hover:border-amber-500/50 transition-colors cursor-pointer bg-slate-800/50">
+            <div 
+              onClick={() => setFormData({ ...formData, accepts_rsvps: !formData.accepts_rsvps })}
+              className="flex items-center gap-3 p-4 rounded-lg border border-slate-700 hover:border-amber-500/50 transition-colors cursor-pointer bg-slate-800/50"
+            >
               <Checkbox
                 id="rsvps"
                 checked={formData.accepts_rsvps}
