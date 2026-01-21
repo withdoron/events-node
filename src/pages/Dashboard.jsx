@@ -454,24 +454,25 @@ export default function Dashboard() {
         )}
 
         {/* Settings Tile */}
-        <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 sm:p-6 hover:border-slate-700 transition-colors">
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2 sm:gap-3 flex-1 min-w-0">
-              <div className="p-2 bg-slate-800 rounded-lg flex-shrink-0">
-                <Settings className="h-4 w-4 sm:h-5 sm:w-5 text-slate-300" />
+        <Link to={createPageUrl('Settings')} className="block">
+          <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 sm:p-6 hover:border-amber-500 transition-colors">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2 sm:gap-3 flex-1 min-w-0">
+                <div className="p-2 bg-slate-800 rounded-lg flex-shrink-0">
+                  <Settings className="h-4 w-4 sm:h-5 sm:w-5 text-slate-300" />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="text-sm sm:text-base md:text-lg font-bold text-slate-100 truncate">Organization Settings</h3>
+                  <p className="text-xs sm:text-sm text-slate-400 hidden sm:block">Manage your profile and preferences</p>
+                </div>
               </div>
-              <div className="min-w-0">
-                <h3 className="text-sm sm:text-base md:text-lg font-bold text-slate-100 truncate">Organization Settings</h3>
-                <p className="text-xs sm:text-sm text-slate-400 hidden sm:block">Manage your profile and preferences</p>
-              </div>
-            </div>
-            <Link to={createPageUrl('Settings')}>
-              <Button variant="outline" className="border-slate-700 text-slate-300 hover:bg-slate-800 text-xs sm:text-sm px-3 sm:px-4">
-                Open
+              <Button className="bg-amber-500 hover:bg-amber-400 text-black text-xs sm:text-sm px-3 sm:px-4">
+                View Settings
+                <ArrowUpRight className="h-4 w-4 ml-2" />
               </Button>
-            </Link>
+            </div>
           </div>
-        </div>
+        </Link>
 
         {hasFeature('analytics') && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
