@@ -69,8 +69,7 @@ export default function RevenueDashboard() {
             <p className="text-sm sm:text-base text-slate-400 mt-1">Track your Punch Pass earnings and payouts</p>
           </div>
           <Button
-            variant="outline"
-            className="border-slate-700 text-slate-300 hover:bg-slate-800 hidden sm:flex"
+            className="bg-amber-500 hover:bg-amber-400 text-slate-900 font-medium hidden sm:flex"
           >
             <Download className="h-4 w-4 mr-2" />
             Export CSV
