@@ -689,14 +689,18 @@ export default function EventFormV2({
 
                 {/* This event repeats - moved here */}
                 {hasFeature('recurring') ? (
-                  <div className="flex items-center justify-between p-4 bg-slate-800/50 border border-slate-700 rounded-xl mt-2">
-                    <div className="flex-1">
+                  <div 
+                    onClick={() => setFormData({ ...formData, is_recurring: !formData.is_recurring })}
+                    className="flex items-center justify-between p-4 bg-slate-800/50 border border-slate-700 rounded-xl mt-2 hover:border-amber-500/50 transition-colors cursor-pointer"
+                  >
+                    <div className="flex-1 pointer-events-none">
                       <Label className="text-slate-200 font-medium">This event repeats</Label>
                       <p className="text-slate-400 text-sm">Create multiple event instances on a schedule</p>
                     </div>
                     <Switch
                       checked={formData.is_recurring}
                       onCheckedChange={(checked) => setFormData({ ...formData, is_recurring: checked })}
+                      className="data-[state=checked]:bg-amber-500"
                     />
                   </div>
                 ) : (
