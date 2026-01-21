@@ -102,7 +102,7 @@ export default function EventFormV2({
     virtual_platform: "",
     is_location_tbd: false,
     images: [],
-    pricing_type: "free",
+    pricing_type: "",
     price: "",
     ticket_types: [],
     is_pay_what_you_wish: false,
@@ -1122,9 +1122,9 @@ export default function EventFormV2({
                     e.stopPropagation();
                     const checked = !formData.punch_pass_eligible;
                     const updates = { punch_pass_eligible: checked };
-                    // If enabling punch pass and pricing is free, change to single_price
+                    // If enabling punch pass and pricing is free, clear pricing type
                     if (checked && formData.pricing_type === "free") {
-                      updates.pricing_type = "single_price";
+                      updates.pricing_type = "";
                     }
                     setFormData({ ...formData, ...updates });
                   }}
