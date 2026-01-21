@@ -1326,7 +1326,10 @@ export default function EventFormV2({
                   <button
                     key={preset}
                     type="button"
-                    onClick={() => setFormData({ ...formData, age_preset: preset })}
+                    onClick={() => setFormData({ 
+                      ...formData, 
+                      age_preset: formData.age_preset === preset ? "" : preset 
+                    })}
                     className={cn(
                       "px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all",
                       formData.age_preset === preset
