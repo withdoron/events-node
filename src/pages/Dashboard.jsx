@@ -360,7 +360,7 @@ export default function Dashboard() {
         <div className="flex flex-col gap-3 sm:gap-4">
           <div>
             <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-slate-100">
-              Welcome back{organization?.name ? `, ${organization.name}` : ""}
+              Welcome back, Recess
             </h1>
             <p className="text-xs sm:text-sm text-slate-400 mt-1 capitalize">
               {tier === 'basic' && 'Basic Plan'}
