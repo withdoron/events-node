@@ -113,7 +113,7 @@ export default function Layout({ children, currentPageName }) {
                 </div>
               )}
               <span className="font-bold text-slate-100 text-lg hidden sm:block">
-                {organization?.name || "Event Spoke"}
+                {organization?.name || "Recess"}
               </span>
             </Link>
 
