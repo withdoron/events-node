@@ -73,12 +73,12 @@ export default function CheckIn() {
 
     setIsValidating(true);
     try {
-      const result = await base44.functions.invoke('checkInWithPunchPass', {
+      const result = await base44.functions.invoke('checkInWithJoyCoins', {
         memberId: selectedUser.id,
         memberEmail: selectedUser.email,
         memberPin: pin,
         eventId: selectedEventId,
-        punchCost: selectedEvent.punch_cost || 1
+        coinCost: selectedEvent.joy_coin_cost ?? selectedEvent.punch_cost ?? 1
       });
 
       if (result.data.success) {
@@ -123,7 +123,7 @@ export default function CheckIn() {
             <UserCheck className="h-8 w-8 text-amber-500" />
             <h1 className="text-4xl font-bold text-slate-100">Event Check-In</h1>
           </div>
-          <p className="text-slate-400">Verify and check in attendees with Punch Pass</p>
+          <p className="text-slate-400">Verify and check in attendees with Community Pass</p>
         </div>
 
         {/* Event Selection */}
@@ -144,7 +144,7 @@ export default function CheckIn() {
               </SelectTrigger>
               <SelectContent>
                 {events
-                  .filter(event => event.punch_pass_eligible)
+                  .filter(event => event.joy_coin_enabled || event.punch_pass_accepted)
                   .map((event) => (
                     <SelectItem key={event.id} value={event.id}>
                       {event.title} - {new Date(event.start_date).toLocaleDateString()}
@@ -159,7 +159,7 @@ export default function CheckIn() {
                   {new Date(selectedEvent.start_date).toLocaleString()}
                 </p>
                 <Badge className="mt-2 bg-amber-500/10 text-amber-500 border-amber-500/30">
-                  Punch Cost: {selectedEvent.punch_cost || 1} punch{selectedEvent.punch_cost > 1 ? 'es' : ''}
+                  Joy Coin cost: {selectedEvent.joy_coin_cost ?? selectedEvent.punch_cost ?? 1} coin{(selectedEvent.joy_coin_cost ?? selectedEvent.punch_cost ?? 1) > 1 ? 's' : ''}
                 </Badge>
               </div>
             )}
@@ -215,7 +215,7 @@ export default function CheckIn() {
                         <p className="font-medium text-slate-100">{member.name}</p>
                         <p className="text-sm text-slate-400">{member.email}</p>
                         <Badge className="mt-1 bg-amber-500/10 text-amber-500 border-amber-500/30 text-xs">
-                          {member.punch_balance} punches
+                          {(member.joy_coin_balance ?? member.punch_balance ?? 0)} coins
                         </Badge>
                       </button>
                     ))}
@@ -239,7 +239,7 @@ export default function CheckIn() {
                       <p className="font-semibold text-slate-100 text-lg">{selectedUser.name}</p>
                       <p className="text-sm text-slate-400">{selectedUser.email}</p>
                       <Badge className="mt-1 bg-amber-500/10 text-amber-500 border-amber-500/30">
-                        Balance: {selectedUser.punch_balance} punches
+                        Balance: {(selectedUser.joy_coin_balance ?? selectedUser.punch_balance ?? 0)} coins
                       </Badge>
                     </div>
                     <Badge className="bg-amber-500/10 text-amber-500 border-amber-500/30">
@@ -295,7 +295,7 @@ export default function CheckIn() {
                       </div>
                       {validationResult.punches_remaining !== undefined && (
                         <div className="pt-3 border-t border-emerald-500/30">
-                          <p className="text-sm text-slate-400">Punches Remaining</p>
+                          <p className="text-sm text-slate-400">Coins Remaining</p>
                           <p className="text-3xl font-bold text-emerald-500">
                             {validationResult.punches_remaining}
                           </p>

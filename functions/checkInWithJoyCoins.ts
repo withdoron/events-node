@@ -1,5 +1,8 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
 
+// Calls Hub validateJoyCoins to deduct Joy Coins at check-in
+// Migrated from checkInWithPunchPass.ts (DEC-041, 2026-02-07)
+
 Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
@@ -9,12 +12,12 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'Unauthorized' }, { status: 403 });
     }
 
-    const { memberId, memberEmail, memberPin, eventId, punchCost } = await req.json();
+    const { memberId, memberEmail, memberPin, eventId, coinCost } = await req.json();
 
-    if (!memberId || !memberEmail || !memberPin || !eventId || !punchCost) {
+    if (!memberId || !memberEmail || !memberPin || !eventId || coinCost === undefined) {
       return Response.json({ 
         error: 'Missing required parameters',
-        details: 'memberId, memberEmail, memberPin, eventId, and punchCost are required'
+        details: 'memberId, memberEmail, memberPin, eventId, and coinCost are required'
       }, { status: 400 });
     }
 
@@ -34,23 +37,23 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'Event not found' }, { status: 404 });
     }
 
-    // Call Hub API to deduct punch
+    // Call Hub API to deduct Joy Coins
     const requestPayload = {
-      action: 'deduct_punch',
+      action: 'deduct',
       user_email: memberEmail,
       pin: memberPin,
       event_id: eventId,
       event_title: event.title,
       event_date: event.start_date,
       location: event.location || 'Unknown',
-      punch_cost: punchCost,
+      coin_cost: coinCost,
       checked_in_by: user.email
     };
-    console.log('Calling Hub validatePunchPass with:', requestPayload);
+    console.log('Calling Hub validateJoyCoins with:', requestPayload);
 
     let response;
     try {
-      response = await fetch('https://locallane.app/functions/validatePunchPass', {
+      response = await fetch('https://locallane.app/functions/validateJoyCoins', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
