@@ -1,0 +1,34 @@
+# Events Node — Cursor Rules
+
+## Status: Needs Assessment (DEC-047)
+
+This repo is NOT under active development. Before doing any work here:
+1. Read Spec-Repo archetypes/event-node.md (assessment doc)
+2. Read Spec-Repo NODE-LAB-MODEL.md (development model)
+3. Confirm a real user has been identified who needs this beyond Community Node
+
+## What This Repo Is
+
+Originally built as a Tier 3 Partner Node for event coordination. The Community Node now has full event management (EventEditor, RSVP, check-in, Joy Coins integration). This repo may be archived or its good UX patterns ported to Community Node.
+
+## If You Do Work Here
+
+### Source of Truth
+- Spec-Repo (../Spec-Repo/) for architecture, style, decisions
+- STYLE-GUIDE.md for Gold Standard design (dark theme, slate/amber)
+- DECISIONS.md for constraints (DEC-001 through DEC-048)
+
+### Design System
+Follow the Gold Standard design system:
+- Dark theme only. No light backgrounds.
+- Slate palette for backgrounds/text. Amber/gold for accents.
+- See ../Spec-Repo/STYLE-GUIDE.md for full spec.
+
+### Code State
+- Server functions migrated: checkInWithJoyCoins (was checkInWithPunchPass)
+- CheckIn.jsx updated for Joy Coins (Feb 2026)
+- Other Punch Pass references may remain in UI — treat as stale
+
+### Reference Patterns
+- Use property-pulse or contractor-daily as reference (not this repo)
+- This repo is NOT the reference implementation for new nodes
