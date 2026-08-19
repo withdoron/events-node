@@ -1,0 +1,109 @@
+{
+  "name": "Organization",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Organization name"
+    },
+    "description": {
+      "type": "string",
+      "description": "Organization bio/description"
+    },
+    "logo_url": {
+      "type": "string",
+      "description": "Organization logo image URL"
+    },
+    "tagline": {
+      "type": "string",
+      "description": "Short tagline for the organization"
+    },
+    "contact_email": {
+      "type": "string",
+      "description": "Contact email for inquiries"
+    },
+    "contact_phone": {
+      "type": "string",
+      "description": "Contact phone number (optional)"
+    },
+    "website_url": {
+      "type": "string",
+      "description": "Organization website URL"
+    },
+    "instagram_url": {
+      "type": "string",
+      "description": "Instagram profile URL"
+    },
+    "facebook_url": {
+      "type": "string",
+      "description": "Facebook page URL"
+    },
+    "subscription_tier": {
+      "type": "string",
+      "enum": [
+        "basic",
+        "community",
+        "plus",
+        "enterprise"
+      ],
+      "default": "basic",
+      "description": "Subscription tier level"
+    },
+    "subscription_status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "canceled",
+        "past_due",
+        "trialing"
+      ],
+      "default": "active",
+      "description": "Subscription status"
+    },
+    "renewal_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Subscription renewal date"
+    },
+    "features_unlocked": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Array of unlocked feature keys"
+    },
+    "network_membership": {
+      "type": "object",
+      "properties": {
+        "networks": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "badge_url": {
+          "type": "string"
+        },
+        "marketing_emails": {
+          "type": "boolean"
+        }
+      },
+      "description": "Network membership details"
+    },
+    "primary_color": {
+      "type": "string",
+      "description": "Primary brand color (hex) - Plus tier only"
+    },
+    "custom_domain": {
+      "type": "string",
+      "description": "Custom domain - Plus tier only"
+    },
+    "spoke_id": {
+      "type": "string",
+      "description": "Unique identifier for this spoke instance"
+    }
+  },
+  "required": [
+    "name"
+  ]
+}

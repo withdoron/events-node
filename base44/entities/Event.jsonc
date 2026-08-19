@@ -1,0 +1,261 @@
+{
+  "name": "Event",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Event title"
+    },
+    "description": {
+      "type": "string",
+      "description": "Event description (rich text)"
+    },
+    "start_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Event start date and time"
+    },
+    "end_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Event end date and time (optional)"
+    },
+    "duration_minutes": {
+      "type": "number",
+      "description": "Event duration in minutes"
+    },
+    "is_all_day": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether this is an all-day event"
+    },
+    "location": {
+      "type": "string",
+      "description": "Event location/address"
+    },
+    "location_lat": {
+      "type": "number",
+      "description": "Location latitude"
+    },
+    "location_lng": {
+      "type": "number",
+      "description": "Location longitude"
+    },
+    "is_virtual": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether this is a virtual/online event"
+    },
+    "virtual_url": {
+      "type": "string",
+      "description": "Virtual meeting link"
+    },
+    "virtual_platform": {
+      "type": "string",
+      "description": "Virtual platform (Zoom, Google Meet, etc.)"
+    },
+    "is_location_tbd": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether location is to be announced"
+    },
+    "images": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Array of image URLs (first is hero, max 3)"
+    },
+    "is_free": {
+      "type": "boolean",
+      "default": true,
+      "description": "Whether the event is free"
+    },
+    "pricing_type": {
+      "type": "string",
+      "enum": [
+        "free",
+        "single_price",
+        "multiple_tickets",
+        "pay_what_you_wish"
+      ],
+      "default": "free",
+      "description": "Type of pricing for the event"
+    },
+    "price": {
+      "type": "number",
+      "description": "Event price if single price"
+    },
+    "ticket_types": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "price": {
+            "type": "number"
+          },
+          "quantity_limit": {
+            "type": "number"
+          }
+        }
+      },
+      "description": "Multiple ticket types with different prices"
+    },
+    "is_pay_what_you_wish": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether attendees can pay what they wish"
+    },
+    "min_price": {
+      "type": "number",
+      "description": "Minimum price for pay-what-you-wish"
+    },
+    "event_types": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "markets_fairs",
+          "live_music",
+          "food_drink",
+          "workshops_classes",
+          "sports_active",
+          "art_culture",
+          "meetings_gatherings",
+          "other"
+        ]
+      },
+      "description": "Event type categories"
+    },
+    "networks": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Associated networks/communities"
+    },
+    "age_info": {
+      "type": "string",
+      "description": "Age/audience information"
+    },
+    "capacity": {
+      "type": "number",
+      "description": "Maximum capacity"
+    },
+    "additional_notes": {
+      "type": "string",
+      "description": "Additional notes"
+    },
+    "punch_pass_eligible": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether this event accepts Punch Pass"
+    },
+    "punch_cost": {
+      "type": "number",
+      "default": 1,
+      "description": "Number of punches required for this event"
+    },
+    "is_recurring": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether this event repeats"
+    },
+    "recurring_pattern": {
+      "type": "string",
+      "enum": [
+        "weekly",
+        "biweekly",
+        "monthly",
+        "custom"
+      ],
+      "description": "How the event repeats"
+    },
+    "recurring_days": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Days of week for recurring events"
+    },
+    "recurring_end_date": {
+      "type": "string",
+      "format": "date",
+      "description": "End date for recurring series"
+    },
+    "recurring_series_id": {
+      "type": "string",
+      "description": "ID linking recurring event instances"
+    },
+    "accessibility_features": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Accessibility features available"
+    },
+    "accepts_rsvps": {
+      "type": "boolean",
+      "default": true,
+      "description": "Whether this event accepts RSVPs"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "published",
+        "cancelled"
+      ],
+      "default": "draft",
+      "description": "Event status"
+    },
+    "sync_status": {
+      "type": "string",
+      "enum": [
+        "synced",
+        "pending",
+        "failed",
+        "not_synced"
+      ],
+      "default": "not_synced",
+      "description": "Sync status with Local Lane hub"
+    },
+    "sync_id": {
+      "type": "string",
+      "description": "ID from Local Lane hub after sync"
+    },
+    "last_synced_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Last successful sync timestamp"
+    },
+    "sync_error": {
+      "type": "string",
+      "description": "Error message if sync failed"
+    },
+    "rsvp_count": {
+      "type": "number",
+      "default": 0,
+      "description": "RSVP count from Local Lane hub"
+    },
+    "local_lane_url": {
+      "type": "string",
+      "description": "URL to event on Local Lane hub"
+    },
+    "custom_tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Custom event tags (Plus tier only)"
+    }
+  },
+  "required": [
+    "title",
+    "start_date",
+    "description"
+  ]
+}

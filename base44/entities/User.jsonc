@@ -1,0 +1,13 @@
+{
+  "name": "User",
+  "type": "object",
+  "properties": {
+    "punch_pass_pin": {
+      "type": "string",
+      "description": "4-digit PIN for punch pass verification (hashed)"
+    }
+  },
+  "required": [
+    "punch_pass_pin"
+  ]
+}
